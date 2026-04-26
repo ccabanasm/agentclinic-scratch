@@ -23,7 +23,7 @@
   - `<Main>` — wraps `{children}` passed to it
   - `<Footer>` — clinic tagline or copyright line
 - Create `app/components/Layout.tsx` that imports and composes the three sub-components, accepting `{children}` and rendering them inside `<Main>`
-- Create `app/styles/layout.css` with structural rules for the three regions (e.g. sticky header, flex column, footer pinned to bottom)
+- Create `app/styles/layout.css` with structural rules for the three regions (sticky header, flex column, footer pinned to bottom) using mobile-first breakpoints for padding and max-width
 - Import `layout.css` inside `Layout.tsx` using a Vite `?url` import and export a `links` function so the stylesheet is added via Remix's `<Links>` mechanism
 - Wrap the home page (`_index.tsx`) with `<Layout>` and remove the inline centering styles that duplicated layout concerns
 

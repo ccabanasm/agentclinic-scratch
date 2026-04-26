@@ -13,6 +13,7 @@ establishes the runnable baseline every subsequent phase builds on.
 - **Node.js >= 20**
 - A minimal AgentClinic home page (`/`) with the clinic name and a tagline
 - A layout shell: `Header`, `Main`, and `Footer` components with a linked CSS file
+- **Responsive design** — all pages adapt from 320 px phones to wide desktops using mobile-first Tailwind utilities
 
 ## Out of scope
 
@@ -31,3 +32,4 @@ establishes the runnable baseline every subsequent phase builds on.
 | TypeScript mode | strict | Established in `tech-stack.md`; catches issues early |
 | Test runner | Vitest | Shares the Vite pipeline; no separate babel config needed |
 | Test environment | jsdom | Enables DOM assertions for Remix route components |
+| Responsive strategy | Mobile-first Tailwind prefixes | Aligns with Tailwind defaults; custom breakpoints only as a last resort |

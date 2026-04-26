@@ -22,3 +22,4 @@ AgentClinic serves two real-world goals:
 - Agents can browse ailments, discover therapies, and book an appointment end-to-end.
 - Staff have a dashboard to manage and review bookings.
 - The codebase is clean enough to walk through live in a demo or classroom.
+- Every page looks and works correctly on phones, tablets, and desktops.

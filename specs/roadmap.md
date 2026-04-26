@@ -39,6 +39,6 @@ Phases are intentionally small — each one is a single deployable increment.
 - Shows the agent's own upcoming and past appointments
 
 ## Phase 9 — Polish
-- Responsive layout pass
 - Empty states, loading states, error boundaries
 - Consistent Tailwind styling across all pages
+- Responsive design is a baseline requirement from Phase 1 — Phase 9 is a final audit, not the first pass
