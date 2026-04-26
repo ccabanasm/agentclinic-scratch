@@ -9,6 +9,9 @@ declare module "@remix-run/node" {
 }
 
 export default defineConfig({
+  ssr: {
+    external: ["better-sqlite3"],
+  },
   plugins: [
     remix({
       future: {
