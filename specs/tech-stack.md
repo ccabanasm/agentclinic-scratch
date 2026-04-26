@@ -32,6 +32,10 @@ Why Remix over the alternatives:
 
 **Node.js** via the Remix Node adapter.
 
+## Testing
+
+**Vitest** — fast unit and integration tests that run inside the same Vite pipeline used for the app. Each spec phase documents its acceptance criteria in a `validation.md`; Vitest tests are the automated enforcement of those criteria. Run with `npm test`.
+
 ## Package Manager
 
 **npm** (aligned with the existing `package.json`).
