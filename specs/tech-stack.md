@@ -22,9 +22,9 @@ Why Remix over the alternatives:
 
 ## Styling
 
-**Tailwind CSS** — utility-first, modern look out of the box, easy to keep consistent across the dashboard and public-facing pages.
+**PicoCSS** — classless semantic CSS framework. Standard HTML elements are styled automatically with no utility classes required. Override defaults via PicoCSS CSS custom properties; add a minimal `app/styles/app.css` only when PicoCSS defaults are insufficient.
 
-The UI is **mobile-first and responsive**. All pages must render correctly from small phone screens (320 px) through wide desktop viewports. Tailwind's responsive prefixes (`sm:`, `md:`, `lg:`) are the primary tool; custom CSS breakpoints are used only when Tailwind utilities are insufficient.
+The UI is **mobile-first and responsive**. All pages must render correctly from small phone screens (320 px) through wide desktop viewports. PicoCSS is responsive by default; custom CSS breakpoints are added only when its defaults are insufficient.
 
 ## Database
 
