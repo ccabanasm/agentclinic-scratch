@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-04-26
+
+- Implement Phases 4, 5, and 6: staff dashboard, agent appointments, polish
+- Implement Phase 3: booking flow with form, action, and confirmation page
+
 ## 2026-04-25
 
 - Implement Phase 2: content pages, navigation, SQLite, PicoCSS
