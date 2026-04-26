@@ -42,3 +42,12 @@ INSERT OR IGNORE INTO agents (name, type, ailment_id)
 
 INSERT OR IGNORE INTO agents (name, type, ailment_id)
   SELECT 'GPT-Maxine', 'LLM', id FROM ailments WHERE name = 'Prompt Fatigue';
+
+CREATE TABLE IF NOT EXISTS bookings (
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  agent_id       INTEGER NOT NULL REFERENCES agents(id),
+  ailment_id     INTEGER NOT NULL REFERENCES ailments(id),
+  therapy_id     INTEGER NOT NULL REFERENCES therapies(id),
+  appointment_at TEXT NOT NULL,
+  status         TEXT NOT NULL DEFAULT 'pending'
+);

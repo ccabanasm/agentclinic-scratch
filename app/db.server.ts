@@ -1,7 +1,7 @@
 import Database from "better-sqlite3";
 import { readFileSync } from "fs";
 import { join } from "path";
-import type { Ailment, Therapy, Agent } from "~/types";
+import type { Ailment, Therapy, Agent, BookingDetail } from "~/types";
 
 let _db: Database.Database | null = null;
 
@@ -43,4 +43,39 @@ export function getAgents(): Agent[] {
        ORDER BY agents.name`
     )
     .all() as Agent[];
+}
+
+export function createBooking(data: {
+  agentId: number;
+  ailmentId: number;
+  therapyId: number;
+  appointmentAt: string;
+}): number {
+  const result = getDb()
+    .prepare(
+      `INSERT INTO bookings (agent_id, ailment_id, therapy_id, appointment_at)
+       VALUES (?, ?, ?, ?)`
+    )
+    .run(data.agentId, data.ailmentId, data.therapyId, data.appointmentAt);
+  return result.lastInsertRowid as number;
+}
+
+export function getBookingById(id: number): BookingDetail | null {
+  return (
+    getDb()
+      .prepare(
+        `SELECT bookings.id,
+                agents.name   AS agent_name,
+                ailments.name AS ailment_name,
+                therapies.name AS therapy_name,
+                bookings.appointment_at,
+                bookings.status
+         FROM bookings
+         JOIN agents    ON bookings.agent_id   = agents.id
+         JOIN ailments  ON bookings.ailment_id  = ailments.id
+         JOIN therapies ON bookings.therapy_id  = therapies.id
+         WHERE bookings.id = ?`
+      )
+      .get(id) as BookingDetail | null
+  );
 }
