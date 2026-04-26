@@ -1,6 +1,6 @@
 import type { MetaFunction, ActionFunctionArgs } from "@remix-run/node";
 import { redirect } from "@remix-run/node";
-import { useLoaderData, useActionData } from "@remix-run/react";
+import { useLoaderData, useActionData, useRouteError, isRouteErrorResponse } from "@remix-run/react";
 import { getAgents, getAilments, getTherapies, createBooking } from "~/db.server";
 import BookingForm from "~/components/BookingForm";
 
@@ -64,4 +64,12 @@ export default function BookRoute() {
       values={actionData?.values}
     />
   );
+}
+
+export function ErrorBoundary() {
+  const error = useRouteError();
+  const message = isRouteErrorResponse(error) && error.status === 404
+    ? "Page not found."
+    : "Something went wrong. Please try again.";
+  return <main><h1>{message}</h1><a href="/">Go home</a></main>;
 }

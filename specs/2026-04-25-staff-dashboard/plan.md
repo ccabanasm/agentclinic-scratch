@@ -7,8 +7,8 @@
 - Create `app/utils/auth.server.ts`:
   - `requireStaffAuth(request: Request): Promise<void>` — reads `staff_session` cookie, throws `redirect("/dashboard/login")` if absent or invalid.
   - `createStaffSession(redirectTo: string): Response` — sets `staff_session` cookie (HttpOnly, SameSite=Lax, Max-Age 28800) and returns a redirect response.
-- Install `cookie` package (or use Remix's built-in `createCookieSessionStorage`) for session handling.
-- Add `STAFF_PASSWORD=` to `.env.example`.
+- Use Remix's built-in `createCookieSessionStorage` — no extra package needed. Requires a `SESSION_SECRET` env var for HMAC signing.
+- Add `STAFF_PASSWORD=` and `SESSION_SECRET=` to `.env.example`.
 - Read `process.env.STAFF_PASSWORD` in the login action — throw if undefined in production.
 
 ---
@@ -28,7 +28,7 @@
 
 - Add to `app/db.server.ts`:
   - `getAllBookings()` — `SELECT bookings.*, agents.name AS agent_name, ailments.name AS ailment_name, therapies.name AS therapy_name FROM bookings JOIN agents ... JOIN ailments ... JOIN therapies ... ORDER BY appointment_at ASC`.
-  - `updateBookingStatus(id: number, status: BookingStatus)` — `UPDATE bookings SET status = ? WHERE id = ?`.
+  - `updateBookingStatus(id: number, status: BookingStatus)` — validates that `status` is in `['pending','confirmed','complete']` and that the transition is forward-only (`pending→confirmed` or `confirmed→complete`); throws on any other input; then runs `UPDATE bookings SET status = ? WHERE id = ?`.
 - Add `BookingStatus` type (`'pending' | 'confirmed' | 'complete'`) to `app/types.ts`.
 
 ---
@@ -48,6 +48,8 @@
 
 - `tests/dashboard.test.ts`:
   - `getAllBookings()` returns all seeded bookings with joined names.
-  - `updateBookingStatus()` correctly advances status; rejects invalid transitions.
+  - `updateBookingStatus()` advances `pending→confirmed` and `confirmed→complete` without error.
+  - `updateBookingStatus()` throws on an unknown status string.
+  - `updateBookingStatus()` throws on a backward transition (`confirmed→pending`, `complete→confirmed`).
   - Login action with wrong password returns `{ error: "Invalid password" }` and does not set a cookie.
   - Dashboard loader without a valid session throws a redirect to `/dashboard/login`.

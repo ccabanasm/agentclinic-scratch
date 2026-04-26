@@ -1,7 +1,7 @@
 import Database from "better-sqlite3";
 import { readFileSync } from "fs";
 import { join } from "path";
-import type { Ailment, Therapy, Agent, BookingDetail } from "~/types";
+import type { Ailment, Therapy, Agent, BookingDetail, BookingStatus } from "~/types";
 
 let _db: Database.Database | null = null;
 
@@ -78,4 +78,64 @@ export function getBookingById(id: number): BookingDetail | null {
       )
       .get(id) as BookingDetail | null
   );
+}
+
+export function getAllBookings(): BookingDetail[] {
+  return getDb()
+    .prepare(
+      `SELECT bookings.id,
+              agents.name    AS agent_name,
+              ailments.name  AS ailment_name,
+              therapies.name AS therapy_name,
+              bookings.appointment_at,
+              bookings.status
+       FROM bookings
+       JOIN agents    ON bookings.agent_id   = agents.id
+       JOIN ailments  ON bookings.ailment_id  = ailments.id
+       JOIN therapies ON bookings.therapy_id  = therapies.id
+       ORDER BY bookings.appointment_at ASC`
+    )
+    .all() as BookingDetail[];
+}
+
+const VALID_TRANSITIONS: Record<BookingStatus, BookingStatus | null> = {
+  pending: "confirmed",
+  confirmed: "complete",
+  complete: null,
+};
+
+export function updateBookingStatus(id: number, newStatus: BookingStatus): void {
+  const row = getDb()
+    .prepare("SELECT status FROM bookings WHERE id = ?")
+    .get(id) as { status: BookingStatus } | undefined;
+
+  if (!row) throw new Error(`Booking ${id} not found`);
+
+  const allowed = VALID_TRANSITIONS[row.status];
+  if (allowed !== newStatus) {
+    throw new Error(
+      `Invalid transition: ${row.status} → ${newStatus}. Allowed: ${row.status} → ${allowed ?? "(terminal)"}`
+    );
+  }
+
+  getDb().prepare("UPDATE bookings SET status = ? WHERE id = ?").run(newStatus, id);
+}
+
+export function getBookingsByAgentId(agentId: number): BookingDetail[] {
+  return getDb()
+    .prepare(
+      `SELECT bookings.id,
+              agents.name    AS agent_name,
+              ailments.name  AS ailment_name,
+              therapies.name AS therapy_name,
+              bookings.appointment_at,
+              bookings.status
+       FROM bookings
+       JOIN agents    ON bookings.agent_id   = agents.id
+       JOIN ailments  ON bookings.ailment_id  = ailments.id
+       JOIN therapies ON bookings.therapy_id  = therapies.id
+       WHERE bookings.agent_id = ?
+       ORDER BY bookings.appointment_at ASC`
+    )
+    .all(agentId) as BookingDetail[];
 }

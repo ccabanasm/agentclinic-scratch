@@ -17,7 +17,7 @@
   2. **Agent selected** — render agent name heading, then Upcoming and Past sections, each listing appointment cards.
 - Appointment card: ailment name, therapy name, formatted datetime, status badge.
 - **`app/routes/my-appointments.tsx`**:
-  - `loader`: fetch all agents for selector. If `?agentId` param present, also fetch `getBookingsByAgentId(agentId)` and the agent's name. Split bookings into upcoming (appointment_at ≥ now) and past.
+  - `loader`: fetch all agents for selector. If `?agentId` param present, also fetch `getBookingsByAgentId(agentId)` and the agent's name. Split bookings into upcoming (appointment_at ≥ now) and past using **lexicographic string comparison** against `new Date().toISOString().slice(0,16)` (both strings are `YYYY-MM-DDTHH:MM` format — valid for same-timezone demos).
   - Return `{ agents, selectedAgent?, upcoming?, past? }`.
   - Render `<AgentAppointments>`.
 
