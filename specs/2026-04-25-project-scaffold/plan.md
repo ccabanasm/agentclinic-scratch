@@ -23,12 +23,20 @@
   - `<Main>` — wraps `{children}` passed to it
   - `<Footer>` — clinic tagline or copyright line
 - Create `app/components/Layout.tsx` that imports and composes the three sub-components, accepting `{children}` and rendering them inside `<Main>`
-- Create `app/styles/layout.css` with structural rules for the three regions (e.g. sticky header, flex column, footer pinned to bottom)
+- Create `app/styles/layout.css` with structural rules for the three regions (sticky header, flex column, footer pinned to bottom) using mobile-first breakpoints for padding and max-width
 - Import `layout.css` inside `Layout.tsx` using a Vite `?url` import and export a `links` function so the stylesheet is added via Remix's `<Links>` mechanism
 - Wrap the home page (`_index.tsx`) with `<Layout>` and remove the inline centering styles that duplicated layout concerns
 
-## 5. Smoke test
+## 5. Wire up Vitest
+- Install `vitest`, `jsdom`, `@testing-library/react`, and `@testing-library/jest-dom`
+- Create `vitest.config.ts` with jsdom environment, globals enabled, and a setup file path
+- Create `app/test/setup.ts` that imports `@testing-library/jest-dom` matchers
+- Add `test` (single run) and `test:watch` scripts to `package.json`
+- Write `app/test/index.test.tsx` to assert the home page renders the clinic name and tagline
+
+## 6. Smoke test
 - Run `npm run dev` — dev server starts without errors
-- Open `http://localhost:3000` — AgentClinic home page renders with name and tagline
-- Confirm Tailwind styles are visibly applied
+- Open `http://localhost:5173` — AgentClinic home page renders with name and tagline
+- Confirm Tailwind styles and layout shell (header, main, footer) are visibly applied
 - Run `tsc --noEmit` — zero TypeScript errors
+- Run `npm test` — all tests pass

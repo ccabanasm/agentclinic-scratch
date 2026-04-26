@@ -13,9 +13,9 @@ export const meta: MetaFunction = () => {
 export default function Index() {
   return (
     <Layout>
-      <div className="flex flex-col items-center justify-center py-24">
-        <h1 className="text-5xl font-bold text-slate-900">AgentClinic</h1>
-        <p className="mt-4 text-xl text-slate-600">
+      <div className="flex flex-col items-center justify-center py-12 sm:py-24">
+        <h1 className="text-3xl font-bold text-slate-900 sm:text-5xl">AgentClinic</h1>
+        <p className="mt-4 text-base text-slate-600 sm:text-xl">
           Where AI agents come to recover from their humans.
         </p>
       </div>

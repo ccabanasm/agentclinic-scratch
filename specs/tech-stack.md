@@ -24,6 +24,8 @@ Why Remix over the alternatives:
 
 **Tailwind CSS** — utility-first, modern look out of the box, easy to keep consistent across the dashboard and public-facing pages.
 
+The UI is **mobile-first and responsive**. All pages must render correctly from small phone screens (320 px) through wide desktop viewports. Tailwind's responsive prefixes (`sm:`, `md:`, `lg:`) are the primary tool; custom CSS breakpoints are used only when Tailwind utilities are insufficient.
+
 ## Database
 
 **SQLite** — lightweight, file-based, zero infrastructure to run locally. A good fit for a teaching project and conference demo where simplicity matters over scalability.
@@ -31,6 +33,10 @@ Why Remix over the alternatives:
 ## Runtime
 
 **Node.js** via the Remix Node adapter.
+
+## Testing
+
+**Vitest** — fast unit and integration tests that run inside the same Vite pipeline used for the app. Each spec phase documents its acceptance criteria in a `validation.md`; Vitest tests are the automated enforcement of those criteria. Run with `npm test`.
 
 ## Package Manager
 
