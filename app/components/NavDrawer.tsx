@@ -6,6 +6,8 @@ const NAV_LINKS = [
   { to: "/ailments", label: "Ailments" },
   { to: "/therapies", label: "Therapies" },
   { to: "/agents", label: "Agents" },
+  { to: "/book", label: "Book Appointment" },
+  { to: "/my-appointments", label: "My Appointments" },
 ];
 
 export default function NavDrawer() {
