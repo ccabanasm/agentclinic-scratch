@@ -2,7 +2,7 @@
 
 Phases are intentionally small — each one is a single deployable increment.
 
-## Phase 1 — Project Scaffold
+## Phase 1 — Project Scaffold ✅
 - Initialize Remix + TypeScript project
 - Add Tailwind CSS
 - Confirm `npm run dev` works with a placeholder home page
