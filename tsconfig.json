@@ -1,12 +1,29 @@
 {
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".server/**/*.ts",
+    ".server/**/*.tsx",
+    ".client/**/*.ts",
+    ".client/**/*.tsx"
+  ],
   "compilerOptions": {
-    "target": "es2016",
-    "module": "commonjs",
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "isolatedModules": true,
     "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
+    "jsx": "react-jsx",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "resolveJsonModule": true,
+    "target": "ES2022",
     "strict": true,
+    "allowJs": true,
     "skipLibCheck": true,
-    "outDir": "dist"
-  },
-  "include": ["src"]
+    "forceConsistentCasingInFileNames": true,
+    "baseUrl": ".",
+    "paths": {
+      "~/*": ["./app/*"]
+    },
+    "noEmit": true
+  }
 }
