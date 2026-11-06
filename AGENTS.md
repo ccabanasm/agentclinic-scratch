@@ -93,6 +93,10 @@ in that change's `design.md`.
 
 AgentClinic's first version is complete: the content pages, the booking flow, the staff dashboard,
 an agent's appointments and the mobile polish. The factory plans and implements its changes from
-here on. The first, `bookings-csv-export`, is under way: group 1 is built (`app/utils/csv.ts`, which
-turns bookings into RFC 4180 CSV text, newest appointment first, with `app/test/csv.test.ts`). Next
-is group 2, the `/dashboard/export.csv` route.
+here on. The first,
+`bookings-csv-export`, is under way: group 1 is built (`app/utils/csv.ts`, which turns bookings into
+RFC 4180 CSV text, newest appointment first, with `app/test/csv.test.ts`) and group 2 is built (the
+`/dashboard/export.csv` resource route, `app/routes/dashboard.export[.]csv.tsx`, with
+`app/test/dashboard-export.test.ts`; in the dev server it answers with a 200 and the CSV headers and
+does not run the dashboard loader). Next is group 3, the booking date check and the login route
+rename.
