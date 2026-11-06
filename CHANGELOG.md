@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-06 · bookings-csv-export · code review fold · round 4
+
+- f_01M6SF7EVPZC50N0TYKY1XCBCN_0 Medium · finding · `app/routes/dashboard_.login.tsx`: a failed login marks the password field `aria-invalid`, points `aria-describedby` at the error's `id` and focuses the field.
+  Why: the plain form reloads the page and leaves focus on `body`, so a screen reader user heard nothing about the failure. Tests in `app/test/dashboard-login-form.test.tsx`.
+- f_01M6SFEYZ27DN6ADH5ZYEASZXN_0 Medium · finding · `app/routes/dashboard_.login.tsx`, `app/utils/auth.server.ts`: the login action compares through `isValidStaffPassword`, which is false when `STAFF_PASSWORD` is unset or empty.
+  Why: with `STAFF_PASSWORD=` a POST of `password=` got a staff session. Tests in `app/test/dashboard-login-action.test.ts`.
+- f_01M6SFEYZ27DN6ADH5ZYEASZXN_1 Medium · finding · `.env.example`: `STAFF_PASSWORD`, `SESSION_SECRET` and `EXPORT_TOKEN` are empty, with a comment to generate each with `openssl rand -hex 32`; task 3.5 exports throwaway values.
+  Why: the published values were working credentials for anyone who copied the file. Test in `app/test/env-example.test.ts`.
+- f_01M6SFEYZ27DN6ADH5ZYEASZXN_2 Medium · finding · `app/utils/auth.server.ts`: the development session secret is used only when `NODE_ENV` is `development` or `test`; every other value, including unset, throws at load without `SESSION_SECRET`.
+  Why: `NODE_ENV=staging` signed and accepted cookies with the public `dev-secret-change-me`. Tests in `app/test/auth-session-secret.test.ts`.
+
 ## 2026-11-06 · bookings-csv-export · code review fold · round 3
 
 - f_01M6SBPWSSKVD84Z4DRV8HR3E8_0 Medium · finding · `app/utils/auth.server.ts`: the development session secret is used only outside production; in production the module throws at load when `SESSION_SECRET` is unset or empty, so the server will not start.
