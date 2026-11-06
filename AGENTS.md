@@ -103,4 +103,7 @@ does not run the dashboard loader). Tasks 3.1 and 3.2 are built too (the booking
 prefixes a stored date of any other shape with `'`). The export route now answers 401 unless the request has a staff session or `Authorization: Bearer
 <EXPORT_TOKEN>` (task 2.4), and the booking form announces field errors (task 3.6, with
 `app/test/booking-form.test.tsx`). In production `app/utils/auth.server.ts` now throws at load without `SESSION_SECRET` instead of signing
-with a public fallback (`app/test/auth-session-secret.test.ts`). Next is the login route rename, tasks 3.3 to 3.5.
+with a public fallback (`app/test/auth-session-secret.test.ts`). The login route is renamed to `app/routes/dashboard_.login.tsx` so the dashboard loader no longer wraps it
+(`app/test/dashboard-login-route.test.ts`); in the production build `/dashboard/login` answers 200 and a POST of
+the right `STAFF_PASSWORD` redirects to `/dashboard` with a session cookie (tasks 3.3 to 3.5). Group 3 is done.
+Next is group 4, the Download CSV link on the dashboard and the changelog entry.
