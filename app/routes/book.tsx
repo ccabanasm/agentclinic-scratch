@@ -14,6 +14,8 @@ export async function loader() {
   };
 }
 
+const APPOINTMENT_AT_SHAPE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+
 type FieldErrors = Partial<Record<"agentId" | "ailmentId" | "therapyId" | "appointmentAt", string>>;
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -27,7 +29,7 @@ export async function action({ request }: ActionFunctionArgs) {
   if (!agentId) errors.agentId = "Please select an agent.";
   if (!ailmentId) errors.ailmentId = "Please select an ailment.";
   if (!therapyId) errors.therapyId = "Please select a therapy.";
-  if (!appointmentAt) errors.appointmentAt = "Please choose a date and time.";
+  if (typeof appointmentAt !== "string" || !APPOINTMENT_AT_SHAPE.test(appointmentAt)) errors.appointmentAt = "Please choose a date and time.";
 
   if (Object.keys(errors).length > 0) {
     return {

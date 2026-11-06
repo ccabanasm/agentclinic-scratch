@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-06 · bookings-csv-export · code review fold · round 3
+
+- f_01M6SBPWSSKVD84Z4DRV8HR3E8_0 Medium · finding · `app/utils/auth.server.ts`: the development session secret is used only outside production; in production the module throws at load when `SESSION_SECRET` is unset or empty, so the server will not start.
+  Why: a cookie signed with the public `dev-secret-change-me` and holding `{"staff":true}` got 200 from /dashboard/export.csv and /dashboard when production ran without `SESSION_SECRET`. Tests in `app/test/auth-session-secret.test.ts`.
+  Alternative not taken: keeping the fallback and logging a warning, which still signs with a public value.
+
 ## 2026-11-06 · bookings-csv-export · plan review fold · round 2
 
 - f_01M6S77P4CZ4A0VCGFVC4KN5AR_0 Medium · finding · tasks.md 3.5: the production-build check now copies `.env.example` to `.env` and starts the app with the file's values exported (`set -a; . ./.env; set +a; npm start`) before the `curl -i` checks.

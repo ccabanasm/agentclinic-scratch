@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Gives the clinic's spreadsheet integration a plain CSV file of every booking, at a fixed URL it can fetch on a schedule, and gives staff a link to the same file.
+Gives the clinic's spreadsheet integration a plain CSV file of every booking, at a fixed URL it can fetch on a schedule with a shared secret, and gives staff a link to the same file. It also holds the shape of appointment time the booking form accepts, the form announcing its field errors, and the staff login page being reachable.
 
 ## ADDED Requirements
 
@@ -10,18 +10,41 @@ Gives the clinic's spreadsheet integration a plain CSV file of every booking, at
 The system SHALL serve every booking as CSV at `/dashboard/export.csv`, with the response header `Content-Type: text/csv; charset=utf-8` and a `Content-Disposition` header of type `attachment` whose filename is `bookings-<YYYY-MM-DD>.csv`, where the date is the current UTC date at the time of the request.
 
 #### Scenario: Response headers
-- **WHEN** a client requests `/dashboard/export.csv` on 2026-11-06 (UTC)
+- **WHEN** an authorised client requests `/dashboard/export.csv` on 2026-11-06 (UTC)
 - **THEN** the response has status 200
 - **AND** its `Content-Type` is `text/csv; charset=utf-8`
 - **AND** its `Content-Disposition` is `attachment; filename="bookings-2026-11-06.csv"`
 
 #### Scenario: Filename uses the UTC date east of UTC
-- **WHEN** a client requests the export at 23:30 UTC on 2026-11-06 and the server's local time zone is Asia/Tokyo
+- **WHEN** an authorised client requests the export at 23:30 UTC on 2026-11-06 and the server's local time zone is Asia/Tokyo
 - **THEN** the filename in `Content-Disposition` is `bookings-2026-11-06.csv`
 
 #### Scenario: Filename uses the UTC date west of UTC
-- **WHEN** a client requests the export at 00:30 UTC on 2026-11-06 and the server's local time zone is America/Sao_Paulo
+- **WHEN** an authorised client requests the export at 00:30 UTC on 2026-11-06 and the server's local time zone is America/Sao_Paulo
 - **THEN** the filename in `Content-Disposition` is `bookings-2026-11-06.csv`
+
+### Requirement: Export requires a staff session or the export token
+The export SHALL be served only to a request that carries a signed-in staff session or the header `Authorization: Bearer <token>` where `<token>` equals the server's `EXPORT_TOKEN`. Any other request SHALL get status 401 with a `WWW-Authenticate: Bearer` header and no CSV, not a redirect. When `EXPORT_TOKEN` is unset or empty, no token SHALL be accepted. A token in the query string SHALL NOT be accepted.
+
+#### Scenario: No credential
+- **WHEN** a client with no session cookie and no `Authorization` header requests `/dashboard/export.csv`
+- **THEN** the response has status 401 and the body holds no booking
+
+#### Scenario: Wrong token
+- **WHEN** a client sends `Authorization: Bearer` followed by a value other than `EXPORT_TOKEN`
+- **THEN** the response has status 401
+
+#### Scenario: Token not configured
+- **WHEN** `EXPORT_TOKEN` is unset and a client sends `Authorization: Bearer ` with an empty or any other value
+- **THEN** the response has status 401
+
+#### Scenario: Correct token
+- **WHEN** a client sends `Authorization: Bearer` followed by the value of `EXPORT_TOKEN`
+- **THEN** the response has status 200 and carries the CSV
+
+#### Scenario: Signed-in staff
+- **WHEN** a client with a valid staff session cookie requests the export
+- **THEN** the response has status 200 and carries the CSV
 
 ### Requirement: Export has a header row and six columns
 The first line of the export SHALL be a header row naming the columns `id`, `agent`, `ailment`, `therapy`, `date` and `status`, in that order. The export SHALL NOT contain patient name or contact email columns.
@@ -35,7 +58,7 @@ The first line of the export SHALL be a header row naming the columns `id`, `age
 - **THEN** the export contains the header row and no other rows
 
 ### Requirement: One row per booking, newest first
-The export SHALL contain exactly one row for each booking, ordered by appointment date and time from latest to earliest, with bookings that share an appointment time ordered by `id` from highest to lowest. The `date` column SHALL hold the booking's appointment date and time exactly as the system stores it (for example `2026-05-01T14:00`).
+The export SHALL contain exactly one row for each booking, ordered by appointment date and time from latest to earliest, with bookings that share an appointment time ordered by `id` from highest to lowest. The `date` column SHALL hold the booking's appointment date and time exactly as the system stores it (for example `2026-05-01T14:00`), except that a stored value that is not of the form `YYYY-MM-DDTHH:MM` SHALL be written with a leading `'`.
 
 #### Scenario: Row contents
 - **WHEN** a booking with id 7 for agent "Claude-9000", ailment "Token Anxiety", therapy "Context Window Expansion", appointment time `2026-05-01T14:00` and status `pending` exists
@@ -48,6 +71,11 @@ The export SHALL contain exactly one row for each booking, ordered by appointmen
 #### Scenario: Ties broken by id
 - **WHEN** two bookings, ids 9 and 10, share the appointment time `2026-05-01T14:00` and are passed to the export with id 9 first
 - **THEN** the row for id 10 appears before the row for id 9
+
+#### Scenario: Stored time that is not a plain date and time
+- **WHEN** a booking stored before the booking action checked the shape has the appointment time `=HYPERLINK("http://evil.example/","click")`
+- **THEN** its `date` field is written with a leading `'`, so the field is `"'=HYPERLINK(""http://evil.example/"",""click"")"`
+- **AND** a booking with the appointment time `2026-05-01T14:00` still has the `date` field `2026-05-01T14:00`
 
 #### Scenario: Every booking appears once
 - **WHEN** the system holds bookings in each of the statuses `pending`, `confirmed` and `complete`
@@ -92,7 +120,7 @@ The staff dashboard SHALL show a link labelled "Download CSV" that points to `/d
 - **THEN** the "Download CSV" link is still shown
 
 ### Requirement: Booking appointment times keep the exported shape
-The booking action SHALL reject an `appointmentAt` that does not match `YYYY-MM-DDTHH:MM`, with the field error "Please choose a date and time." and without creating a booking, so the `date` column of the export always has that shape and cannot begin with `=`, `+`, `-` or `@`.
+The booking action SHALL reject an `appointmentAt` that does not match `YYYY-MM-DDTHH:MM`, with the field error "Please choose a date and time." and without creating a booking, so the `date` column of the export has that shape for every booking created from now on and cannot begin with `=`, `+`, `-` or `@`.
 
 #### Scenario: Formula-shaped appointment time
 - **WHEN** an anonymous visitor submits the booking form with valid ids and `appointmentAt` set to `=HYPERLINK("http://evil.example/","click")`
@@ -102,6 +130,17 @@ The booking action SHALL reject an `appointmentAt` that does not match `YYYY-MM-
 #### Scenario: Well-formed appointment time
 - **WHEN** a visitor submits the booking form with valid ids and `appointmentAt` set to `2026-05-01T14:00`
 - **THEN** a booking is created with that appointment time
+
+### Requirement: Booking form errors are announced and reachable
+When the booking action returns a field error, `BookingForm` SHALL mark that control `aria-invalid="true"`, link its error text to it with `aria-describedby`, and focus the first control with an error. The `datetime-local` input SHALL have `max="9999-12-31T23:59"`, so the browser refuses a year of more than four digits before submit.
+
+#### Scenario: Time error
+- **WHEN** the form is rendered with an `appointmentAt` error
+- **THEN** the time input has `aria-invalid="true"` and an `aria-describedby` that names the element holding the error text
+
+#### Scenario: First invalid control gets focus
+- **WHEN** the form is rendered with errors on the therapy and the time
+- **THEN** the therapy select has focus and the time input does not
 
 ### Requirement: Staff login page is reachable without a session
 The staff login page at `/dashboard/login` SHALL respond with status 200 to an anonymous GET, and SHALL NOT be wrapped by the staff dashboard route's loader, so that staff can sign in and reach the dashboard and its "Download CSV" link.
