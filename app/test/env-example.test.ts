@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -12,5 +13,9 @@ function valueOf(name: string): string | undefined {
 describe("env example", () => {
   it.each(["STAFF_PASSWORD", "SESSION_SECRET", "EXPORT_TOKEN"])("%s is listed with no value", (name) => {
     expect(valueOf(name)).toBe("");
+  });
+
+  it("real env file is git-ignored", () => {
+    expect(() => execFileSync("git", ["check-ignore", "-q", ".env"], { cwd: process.cwd() })).not.toThrow();
   });
 });
