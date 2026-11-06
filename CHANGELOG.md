@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-06 · bookings-csv-export
+
+- Added `/dashboard/export.csv`, a resource route that returns every booking as CSV (`id`, `agent`, `ailment`, `therapy`, `date`, `status`), newest appointment first, quoted per RFC 4180, as an attachment named `bookings-<YYYY-MM-DD>.csv`. It serves a signed-in staff session or `Authorization: Bearer <EXPORT_TOKEN>` and answers anything else with 401. The builder is `app/utils/csv.ts`.
+- The staff dashboard shows a "Download CSV" link to the export, with or without bookings.
+- The booking action rejects an `appointmentAt` that is not `YYYY-MM-DDTHH:MM`, and the export prefixes a stored date of any other shape with `'`, so the `date` column cannot carry a spreadsheet formula.
+- The booking form announces its field errors and caps the time input at a four-digit year.
+- Renamed `app/routes/dashboard.login.tsx` to `dashboard_.login.tsx` so the login page is no longer wrapped by the dashboard loader and `/dashboard/login` answers 200. The login page announces its error, the login fails closed when `STAFF_PASSWORD` is unset or empty, the session secret has no fallback outside `development` and `test`, and `.env.example` holds no secret values.
+- Out of scope: a patient name and a contact email column; the app stores neither.
+
 ## 2026-11-06 · bookings-csv-export · code review fold · round 4
 
 - f_01M6SF7EVPZC50N0TYKY1XCBCN_0 Medium · finding · `app/routes/dashboard_.login.tsx`: a failed login marks the password field `aria-invalid`, points `aria-describedby` at the error's `id` and focuses the field.
