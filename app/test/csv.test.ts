@@ -32,6 +32,19 @@ test("csv export writes one row per booking with the six columns in order", () =
   );
 });
 
+test("csv export writes one row for every booking in each status", () => {
+  const csv = buildBookingsCsv([
+    booking({ id: 1, status: "pending" }),
+    booking({ id: 2, status: "confirmed" }),
+    booking({ id: 3, status: "complete" }),
+  ]);
+  expect(dataLines(csv)).toEqual([
+    "3,Claude-9000,Token Anxiety,Context Window Expansion,2026-05-01T14:00,complete",
+    "2,Claude-9000,Token Anxiety,Context Window Expansion,2026-05-01T14:00,confirmed",
+    "1,Claude-9000,Token Anxiety,Context Window Expansion,2026-05-01T14:00,pending",
+  ]);
+});
+
 test("csv export lists the latest appointment first", () => {
   const csv = buildBookingsCsv([
     booking({ id: 1, appointment_at: "2026-05-01T14:00" }),
