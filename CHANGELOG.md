@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-06 · bookings-csv-export · plan review fold · round 2
+
+- f_01M6S77P4CZ4A0VCGFVC4KN5AR_0 Medium · finding · tasks.md 3.5: the production-build check now copies `.env.example` to `.env` and starts the app with the file's values exported (`set -a; . ./.env; set +a; npm start`) before the `curl -i` checks.
+  Why: `npm start` runs `remix-serve` (`package.json:9`) and nothing in the production path loads `.env`; without the export, the POST of the `.env` password returned 200 "Invalid password" with no redirect and no Set-Cookie, and with it returned 302 to /dashboard with a `staff_session` cookie.
+  Alternative not taken: running `npm run dev` for the check, which is not the production build the task names.
+
 ## 2026-11-06 · bookings-csv-export · plan review fold · round 1 (questions answered by the reviewer's recommendation)
 
 - f_01M6S6PRJZ41XBPA18BQZA54F6_0 High · finding · design.md Risks / Trade-offs: rewrote the formula-injection and string-sort risks to say `appointment_at` is user-supplied and is now validated in the booking action (new Decisions entry, tasks 3.1-3.2, spec requirement).
