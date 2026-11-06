@@ -31,7 +31,7 @@
 **Non-Goals:**
 - No change to `getAllBookings()`, its ordering, `db/schema.sql` or the dashboard table.
 - No patient name or contact email (see proposal.md; a later change).
-- No filtering, paging, authentication scheme or spreadsheet-formula neutralising in the CSV
+- No filtering, paging, per-client credentials or spreadsheet-formula neutralising in the CSV
   builder (see Risks).
 
 ## Decisions
@@ -95,13 +95,18 @@ navigation to a URL that has no UI. The browser's download behaviour comes from 
   no bookings gives the header only; quoting of a comma, a double quote, a line feed and a carriage
   return; a plain field unquoted; CRLF endings.
 - `app/test/dashboard-export.test.ts` (node): imports the route's `loader` with `~/db.server`
-  mocked to return fixed rows and `~/utils/auth.server` mocked so that `requireStaffAuth` resolves
-  (inert today, because the route does not import it), and checks status, `Content-Type`, the
-  `Content-Disposition` filename with fake timers set to a UTC instant, and the body. Two tests set
+  mocked to return fixed rows and the real `~/utils/auth.server` (a staff cookie comes from
+  `createStaffSession`), with `EXPORT_TOKEN` set and a bearer header on the requests, and checks
+  status, `Content-Type`, the `Content-Disposition` filename with fake timers set to a UTC instant,
+  and the body. Two tests set
   `process.env.TZ` (restored afterwards) to a zone east of UTC at 23:30 UTC and to a zone west of UTC
-  at 00:30 UTC, so a loader that formats the date from local getters fails. The tests do not assert
-  anything about requests without a session, and they hold whether or not an access check is added
-  later.
+  at 00:30 UTC, so a loader that formats the date from local getters fails. Further tests
+  cover access: no credential, a wrong token, a token of the wrong scheme, a token in the query
+  string, `EXPORT_TOKEN` unset (an empty or `undefined` bearer value included) all get 401 and no
+  CSV, while a correct token and a signed-in staff session get the CSV.
+- `app/test/booking-form.test.tsx` (jsdom): `BookingForm` with a field error sets `aria-invalid` and
+  `aria-describedby` on that control, links the `<small>` by `id`, focuses only the first invalid
+  control, leaves other fields unmarked, and the time input has `max="9999-12-31T23:59"`.
 - `app/test/book-action.test.ts` (node): calls the booking route's `action` with `~/db.server`
   mocked; a formula-shaped `appointmentAt` returns the field error and creates no booking, and a
   `YYYY-MM-DDTHH:MM` value creates one.
@@ -114,15 +119,17 @@ navigation to a URL that has no UI. The browser's download behaviour comes from 
 
 ## Risks / Trade-offs
 
-- **The export route does not call `requireStaffAuth`.** This is a requirement taken from the
-  intent: the spreadsheet integration cannot log in, and no token or other credential is asked for.
-  It departs from the AGENTS.md rule that a staff route calls `requireStaffAuth` in its loader, and
-  this design does not record it as a decision; code review may revisit the route. Effect: anyone
-  who can reach the URL can read every booking's id, agent, ailment, therapy, appointment time and
-  status. Today those fields name AI agents and carry no personal data. If a later change adds
-  patient names or contact emails to the export, that data would be public too, and the access
-  question should be settled before then. [Risk] → The change adds no credential and the tests do
-  not pin the open access, so adding a check later (a session, a shared token) does not break them.
+- **The export route cannot use `requireStaffAuth`.** It redirects an anonymous request to the login
+  page, and the spreadsheet integration cannot hold a session; a resource route also skips the
+  parent `dashboard.tsx` loader, so without its own check the URL is open. The loader therefore
+  serves a request only when `isStaffAuthenticated` is true (the Download CSV link) or the request
+  carries `Authorization: Bearer <EXPORT_TOKEN>`; any other request, including every request when
+  `EXPORT_TOKEN` is unset, gets 401 with `WWW-Authenticate: Bearer` and no redirect. The token is
+  compared in constant time (`hasValidExportToken` in `app/utils/auth.server.ts`, which hashes both
+  values before `timingSafeEqual`). The token travels in a header only: a token in the URL would end
+  up in access logs. [Risk] → One shared secret for the integration; rotate it by changing the
+  variable. If the integration's fetcher cannot set a header, a later change must pick another
+  scheme. Adding patient names or contact emails to the export stays a separate change.
 - **Spreadsheet formula injection.** Agent, ailment and therapy names come from seed data, but the
   `date` column is `appointment_at`, which the booking action stored unvalidated, so an anonymous
   POST to `/book` could place a value beginning with `=`, `+`, `-` or `@` in the export, where a

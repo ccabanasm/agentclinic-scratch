@@ -26,25 +26,37 @@ vi.mock("~/db.server", () => ({
   getAllBookings: vi.fn(() => rows),
 }));
 
-vi.mock("~/utils/auth.server", () => ({
-  requireStaffAuth: vi.fn(async () => undefined),
-}));
-
+import { createStaffSession } from "~/utils/auth.server";
 import { loader } from "~/routes/dashboard.export[.]csv";
 
 const originalTz = process.env.TZ;
+const originalToken = process.env.EXPORT_TOKEN;
+const TOKEN = "export-token-for-tests";
 
-// The loader declares no parameters today; pass real loader args so the tests keep working when it
-// starts reading the request.
-function callLoader() {
+function callLoader(headers: Record<string, string> = { Authorization: `Bearer ${TOKEN}` }) {
   return (loader as (args: LoaderFunctionArgs) => Promise<Response>)({
-    request: new Request("http://localhost/dashboard/export.csv"),
+    request: new Request("http://localhost/dashboard/export.csv", { headers }),
     params: {},
     context: {},
   });
 }
 
+// A real staff cookie, from the same session storage the login action uses.
+async function staffCookie() {
+  const response = await createStaffSession("/dashboard");
+  return response.headers.get("Set-Cookie")!.split(";")[0];
+}
+
+beforeEach(() => {
+  process.env.EXPORT_TOKEN = TOKEN;
+});
+
 afterEach(() => {
+  if (originalToken === undefined) {
+    delete process.env.EXPORT_TOKEN;
+  } else {
+    process.env.EXPORT_TOKEN = originalToken;
+  }
   vi.useRealTimers();
   if (originalTz === undefined) {
     delete process.env.TZ;
@@ -54,6 +66,53 @@ afterEach(() => {
 });
 
 describe("export route", () => {
+  it("refuses a request with no credential", async () => {
+    const response = await callLoader({});
+    expect(response.status).toBe(401);
+    expect(response.headers.get("Content-Type")).not.toContain("text/csv");
+    expect(await response.text()).not.toContain("Claude-9000");
+  });
+
+  it("refuses a wrong token", async () => {
+    const response = await callLoader({ Authorization: "Bearer not-the-token" });
+    expect(response.status).toBe(401);
+    expect(await response.text()).not.toContain("Claude-9000");
+  });
+
+  it("refuses a token of the wrong scheme", async () => {
+    const response = await callLoader({ Authorization: TOKEN });
+    expect(response.status).toBe(401);
+  });
+
+  it("refuses every request when EXPORT_TOKEN is not set", async () => {
+    delete process.env.EXPORT_TOKEN;
+    expect((await callLoader({ Authorization: "Bearer " })).status).toBe(401);
+    expect((await callLoader({ Authorization: "Bearer undefined" })).status).toBe(401);
+    expect((await callLoader({})).status).toBe(401);
+  });
+
+  it("refuses a token sent in the query string", async () => {
+    const response = await (loader as (args: LoaderFunctionArgs) => Promise<Response>)({
+      request: new Request(`http://localhost/dashboard/export.csv?token=${TOKEN}`),
+      params: {},
+      context: {},
+    });
+    expect(response.status).toBe(401);
+  });
+
+  it("serves the CSV to a correct token", async () => {
+    const response = await callLoader({ Authorization: `Bearer ${TOKEN}` });
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe(buildBookingsCsv(rows));
+  });
+
+  it("serves the CSV to a signed-in staff session", async () => {
+    delete process.env.EXPORT_TOKEN;
+    const response = await callLoader({ Cookie: await staffCookie() });
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe(buildBookingsCsv(rows));
+  });
+
   it("sets the text/csv content type", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-11-06T12:00:00Z"));

@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { createCookieSessionStorage, redirect } from "@remix-run/node";
 
 const sessionStorage = createCookieSessionStorage({
@@ -27,4 +28,16 @@ export async function createStaffSession(redirectTo: string): Promise<Response> 
 export async function isStaffAuthenticated(request: Request): Promise<boolean> {
   const session = await sessionStorage.getSession(request.headers.get("Cookie"));
   return Boolean(session.get("staff"));
+}
+
+// The CSV export is fetched by an integration that cannot hold a session, so it sends the shared
+// EXPORT_TOKEN as `Authorization: Bearer <token>`. Unset or empty, no request matches.
+export function hasValidExportToken(request: Request): boolean {
+  const expected = process.env.EXPORT_TOKEN;
+  if (!expected) return false;
+  const match = /^Bearer (.+)$/.exec(request.headers.get("Authorization") ?? "");
+  if (!match) return false;
+  // Hash both sides so the comparison takes the same time whatever the lengths.
+  const digest = (value: string) => createHash("sha256").update(value).digest();
+  return timingSafeEqual(digest(match[1]), digest(expected));
 }
