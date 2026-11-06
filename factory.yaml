@@ -1,0 +1,55 @@
+project: agentclinic-scratch
+spec:
+  system: openspec
+  change_dir: openspec/changes/{change}
+  tasks: openspec/changes/{change}/tasks.md
+  validate: openspec validate {change} --strict
+  archive: openspec archive {change} -y
+  group_pattern: ^## (?P<n>\d+)\. (?P<title>.+)$
+  guidance_source: openspec/config.yaml
+guides:
+- path: AGENTS.md
+  max_bytes: 32768
+docs:
+  status_files:
+  - path: AGENTS.md
+    section: Current state
+  changelog: CHANGELOG.md
+github:
+  remote: origin
+  default_branch: main
+  merge_method: squash
+git:
+  commit_trailer: 'Co-Authored-By: {agent_model} <noreply@anthropic.com>'
+  issue_keywords: true
+commands:
+  install: npm ci
+  build: npm run build
+  tests: npm test
+  test_file: node scripts/run-one-test.mjs {test_path} {test_regex}
+  verify:
+  - npm run typecheck
+  - npm run build
+ci:
+  provider: github-actions
+  runs_on_variable: CI_RUNS_ON
+  required_before_review: true
+mcp:
+  lessons:
+    command: factory lessons mcp
+lessons:
+  store: docs/lessons/
+  render:
+    guide: AGENTS.md
+    section: Conventions
+  server: lessons
+  direct_push: true
+tracker:
+  kind: github-issues
+budgets:
+  group_usd: 100
+workers:
+  parallel_changes: 1
+  isolation: worktree
+pipeline: .factory/pipelines/spec-driven.yaml
+agents: .factory/agents/

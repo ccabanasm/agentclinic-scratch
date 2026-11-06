@@ -1,0 +1,61 @@
+name: spec-driven
+unit: tasks-group
+human_approval:
+- merge
+stages:
+  explore:
+    agent: planner-explore
+  propose:
+    agent: planner-propose
+    reviewers: []
+  plan_review:
+    mode: strict
+    per_group: false
+    auto_amend:
+      enabled: true
+      rounds: 2
+      rounds_at_mvp: 1
+      min_severity: medium
+      changelog: true
+      decision_rule: computation-only
+    reviewers:
+    - plan-reviewer
+    amender: plan-amender
+  implement:
+    agent: implementer
+    alternatives: []
+    branch_pattern: impl/{n}-{title_kebab}
+    question_routing:
+      spec_answerable: orchestrator
+      affects_meaning: human
+      no_recommendation: human
+    max_resumes: 3
+    on_blocked: inbox
+    pause_after_group: true
+  verify:
+    commands: project.commands.verify
+    holdout: null
+    rerun_timeouts_serially: false
+  code_review:
+    verdict: all-ready
+    deferred: file_issue
+    reviewers:
+    - code-reviewer
+    - security-reviewer
+    - accessibility-reviewer
+  fix:
+    agent: fixer
+    alternatives: []
+    max_rounds: 3
+    stall_rounds: 2
+    repair_passes: 1
+  merge:
+    human_approval: true
+    gates:
+    - ci_green
+    - no_blocking_threads
+    - reviewed_head
+  learn:
+    agent: lesson-curator
+    deferred: file_issue
+orchestrator: question-triager
