@@ -1,5 +1,41 @@
 # Changelog
 
+## 2026-11-06 · bookings-csv-export · plan review fold · round 2
+
+- f_01M6S77P4CZ4A0VCGFVC4KN5AR_0 Medium · finding · tasks.md 3.5: the production-build check now copies `.env.example` to `.env` and starts the app with the file's values exported (`set -a; . ./.env; set +a; npm start`) before the `curl -i` checks.
+  Why: `npm start` runs `remix-serve` (`package.json:9`) and nothing in the production path loads `.env`; without the export, the POST of the `.env` password returned 200 "Invalid password" with no redirect and no Set-Cookie, and with it returned 302 to /dashboard with a `staff_session` cookie.
+  Alternative not taken: running `npm run dev` for the check, which is not the production build the task names.
+
+## 2026-11-06 · bookings-csv-export · plan review fold · round 1 (questions answered by the reviewer's recommendation)
+
+- f_01M6S6PRJZ41XBPA18BQZA54F6_0 High · finding · design.md Risks / Trade-offs: rewrote the formula-injection and string-sort risks to say `appointment_at` is user-supplied and is now validated in the booking action (new Decisions entry, tasks 3.1-3.2, spec requirement).
+  Why: `app/routes/book.tsx:30, 46-51` checks only that `appointmentAt` is non-empty; an anonymous POST of `=HYPERLINK(...)` was exported as the first row.
+  Alternative not taken: neutralising in the CSV builder, or leaving it for code review.
+- f_01M6S6PRJZ41XBPA18BQZA54F6_1 High · finding · proposal.md What Changes: replaced "login is unchanged" with the rename of `dashboard.login.tsx` to `dashboard_.login.tsx`, with design, spec and tasks 3.3-3.5.
+  Why: at HEAD `GET /dashboard/login` returned 302 to itself (curl exit 47) because the route is nested under `dashboard.tsx`; with the rename it returned 200.
+  Alternative not taken: a separate change merged first, or shipping the link and recording the bug as a known issue.
+- f_01M6S6PRJZ41XBPA18BQZA54F6_2 Medium · finding · tasks.md 2.2 (and spec, design): replaced the 23:30 UTC test with two tests that set `process.env.TZ`, east and west of UTC, and a check that they fail on local date getters.
+  Why: a local-getter loader passed the near-midnight test under TZ=UTC, America/Sao_Paulo and America/New_York, the zones where CI is likely to run.
+  Alternative not taken: keeping one near-midnight test and relying on the runner's time zone.
+- f_01M6S6PRJZ41XBPA18BQZA54F6_3 Medium · finding · tasks.md 2.2 (and design Tests): the export route tests now mock `~/utils/auth.server` so `requireStaffAuth` resolves.
+  Why: adding `await requireStaffAuth(request)` to the loader made a test of the planned shape fail; with the mock they stayed green.
+  Alternative not taken: unmocked tests that call the loader with no session and expect 200.
+- f_01M6S6PRJZ41XBPA18BQZA54F6_4 Medium · finding · tasks.md 1.3 and spec "Values are quoted per RFC 4180": added the test `csv export quotes a field containing a carriage return` and a carriage-return scenario.
+  Why: a builder quoting on `/[,"\n]/` passed all ten named tests; `openspec/config.yaml` requires a test that fails without each stated behaviour.
+  Alternative not taken: leaving carriage-return quoting covered by the rule text alone.
+- f_01M6S6PRJZ41XBPA18BQZA54F6_5 Medium · finding · spec "Ties broken by id" (and tasks 1.3, design Tests): the scenario now uses ids 9 and 10 passed with id 9 first, and 1.3 confirms the test fails without a numeric tie-break.
+  Why: with ids 3 and 5, a stable sort with no tie-break or a string comparison of ids still passed; only ascending 9 and 10 failed both.
+  Alternative not taken: keeping ids 3 and 5 with an unspecified input order.
+- f_01M6S6PRJZ41XBPA18BQZA54F6_6 Medium · finding · proposal.md Impact: replaced "not by this plan" with the entry written in task 4.3, dated the day the task is done; task 4.3 no longer says "date of the merge".
+  Why: the proposal ruled out a changelog update that the former task 3.3 required, and the merge date is unknown to the implementer.
+  Alternative not taken: deleting the changelog task on the assumption that the engine writes the entry at merge, which the reviewer did not establish.
+- q_01M6S6PRJZ41XBPA18BQZA54F6_0 Medium · question · design.md Decisions: the booking action rejects any `appointmentAt` not matching `YYYY-MM-DDTHH:MM` with the existing field error; rows already stored are not cleaned.
+  Why: the export's `date` column carries the stored value, so unvalidated input reaches the spreadsheet (`app/routes/book.tsx:30, 46-51`).
+  Alternative not taken: prefixing a field that begins with `=`, `+`, `-`, `@`, tab or CR with `'` in the CSV builder; changing nothing and correcting the design's premise.
+- q_01M6S6PRJZ41XBPA18BQZA54F6_1 High · question · proposal.md What Changes: the rename is part of this change, with a check that an anonymous GET of the login page returns 200.
+  Why: the login page redirects to itself at HEAD, so staff cannot reach the new link through a browser.
+  Alternative not taken: fixing it in a separate change merged first; shipping the link and recording the login bug as a known issue in design.md.
+
 ## 2026-04-26
 
 - Implement Phases 4, 5, and 6: staff dashboard, agent appointments, polish
