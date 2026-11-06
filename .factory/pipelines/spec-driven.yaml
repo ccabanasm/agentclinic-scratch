@@ -42,6 +42,7 @@ stages:
     reviewers:
     - code-reviewer
     - accessibility-reviewer
+    - security-reviewer
   fix:
     agent: fixer
     alternatives: []
