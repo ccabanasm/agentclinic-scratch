@@ -93,17 +93,4 @@ in that change's `design.md`.
 
 AgentClinic's first version is complete: the content pages, the booking flow, the staff dashboard,
 an agent's appointments and the mobile polish. The factory plans and implements its changes from
-here on. The first,
-`bookings-csv-export`, is under way: group 1 is built (`app/utils/csv.ts`, which turns bookings into
-RFC 4180 CSV text, newest appointment first, with `app/test/csv.test.ts`) and group 2 is built (the
-`/dashboard/export.csv` resource route, `app/routes/dashboard.export[.]csv.tsx`, with
-`app/test/dashboard-export.test.ts`; in the dev server it answers with a 200 and the CSV headers and
-does not run the dashboard loader). Tasks 3.1 and 3.2 are built too (the booking action rejects an
-`appointmentAt` that is not `YYYY-MM-DDTHH:MM`, with `app/test/book-action.test.ts`, and the CSV builder
-prefixes a stored date of any other shape with `'`). The export route now answers 401 unless the request has a staff session or `Authorization: Bearer
-<EXPORT_TOKEN>` (task 2.4), and the booking form announces field errors (task 3.6, with
-`app/test/booking-form.test.tsx`). In production `app/utils/auth.server.ts` now throws at load without `SESSION_SECRET` instead of signing
-with a public fallback (`app/test/auth-session-secret.test.ts`). The login route is renamed to `app/routes/dashboard_.login.tsx` so the dashboard loader no longer wraps it
-(`app/test/dashboard-login-route.test.ts`); in the production build `/dashboard/login` answers 200 and a POST of
-the right `STAFF_PASSWORD` redirects to `/dashboard` with a session cookie (tasks 3.3 to 3.5). Group 3 is done, including the review fixes of tasks 3.7 to 3.9: the login page announces its error, the login action rejects an empty or unset `STAFF_PASSWORD`, `.env.example` holds no secret values (set `STAFF_PASSWORD` in `.env` to sign in locally) and the development session secret is allowed only when `NODE_ENV` is `development` or `test`.
-Group 4 is done: the dashboard shows a Download CSV link to `/dashboard/export.csv` above the booking list, with or without bookings (`app/test/dashboard-link.test.tsx`), and `CHANGELOG.md` has the change's entry. All four groups of `bookings-csv-export` are built; next is review and, once merged, `openspec archive bookings-csv-export -y`.
+here on. `bookings-csv-export` is archived in `openspec/changes/archive/2026-11-06-bookings-csv-export`.
