@@ -29,7 +29,7 @@
 
 ## 4. Dashboard link and changelog
 
-- [ ] 4.1 Add a plain `<a href="/dashboard/export.csv">Download CSV</a>` to `app/routes/dashboard.tsx`, above `StaffBookingList` and shown whether or not there are bookings; leave the loader, the action and `requireStaffAuth` calls there as they are. Verify with `npm run typecheck` and the test in 4.2.
-- [ ] 4.2 Add `app/test/dashboard-link.test.tsx` in the pattern of `app/test/index.test.tsx` (mock `@remix-run/react`'s `useLoaderData` and `~/components/StaffBookingList`) with tests titled `dashboard shows a Download CSV link to the export` and `dashboard shows the Download CSV link with no bookings`. Verify each with `node scripts/run-one-test.mjs app/test/dashboard-link.test.tsx "<test title>"`.
-- [ ] 4.3 Add a `CHANGELOG.md` entry for the change, newest date first, dated the day this task is done and following the form of the entries already there. Verify by reading the file.
-- [ ] 4.4 Run the project's full verification: `npm run typecheck`, `npm test` and `npm run build` all pass.
+- [x] 4.1 Add a plain `<a href="/dashboard/export.csv">Download CSV</a>` to `app/routes/dashboard.tsx`, above `StaffBookingList` and shown whether or not there are bookings; leave the loader, the action and `requireStaffAuth` calls there as they are. Verify with `npm run typecheck` and the test in 4.2.
+- [x] 4.2 Add `app/test/dashboard-link.test.tsx` in the pattern of `app/test/index.test.tsx` (mock `@remix-run/react`'s `useLoaderData` and `~/components/StaffBookingList`) with tests titled `dashboard shows a Download CSV link to the export` and `dashboard shows the Download CSV link with no bookings`. Verify each with `node scripts/run-one-test.mjs app/test/dashboard-link.test.tsx "<test title>"`.
+- [x] 4.3 Add a `CHANGELOG.md` entry for the change, newest date first, dated the day this task is done and following the form of the entries already there. Verify by reading the file.
+- [x] 4.4 Run the project's full verification: `npm run typecheck`, `npm test` and `npm run build` all pass.

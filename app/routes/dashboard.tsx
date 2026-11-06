@@ -27,6 +27,7 @@ export default function DashboardRoute() {
   return (
     <main>
       <h1>Staff Dashboard</h1>
+      <p><a href="/dashboard/export.csv">Download CSV</a></p>
       <StaffBookingList bookings={bookings} />
     </main>
   );
