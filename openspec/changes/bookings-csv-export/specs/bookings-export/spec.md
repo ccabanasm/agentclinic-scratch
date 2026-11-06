@@ -1,0 +1,84 @@
+# Spec Delta
+
+## Purpose
+
+Gives the clinic's spreadsheet integration a plain CSV file of every booking, at a fixed URL it can fetch on a schedule, and gives staff a link to the same file.
+
+## ADDED Requirements
+
+### Requirement: Export URL returns bookings as a CSV download
+The system SHALL serve every booking as CSV at `/dashboard/export.csv`, with the response header `Content-Type: text/csv; charset=utf-8` and a `Content-Disposition` header of type `attachment` whose filename is `bookings-<YYYY-MM-DD>.csv`, where the date is the current UTC date at the time of the request.
+
+#### Scenario: Response headers
+- **WHEN** a client requests `/dashboard/export.csv` on 2026-11-06 (UTC)
+- **THEN** the response has status 200
+- **AND** its `Content-Type` is `text/csv; charset=utf-8`
+- **AND** its `Content-Disposition` is `attachment; filename="bookings-2026-11-06.csv"`
+
+#### Scenario: Filename uses the UTC date
+- **WHEN** a client requests the export at 23:30 UTC on 2026-11-06
+- **THEN** the filename in `Content-Disposition` is `bookings-2026-11-06.csv`, whatever the server's local time zone
+
+### Requirement: Export has a header row and six columns
+The first line of the export SHALL be a header row naming the columns `id`, `agent`, `ailment`, `therapy`, `date` and `status`, in that order. The export SHALL NOT contain patient name or contact email columns.
+
+#### Scenario: Header row
+- **WHEN** the export is generated
+- **THEN** its first line is `id,agent,ailment,therapy,date,status`
+
+#### Scenario: Header row with no bookings
+- **WHEN** the export is generated and there are no bookings
+- **THEN** the export contains the header row and no other rows
+
+### Requirement: One row per booking, newest first
+The export SHALL contain exactly one row for each booking, ordered by appointment date and time from latest to earliest, with bookings that share an appointment time ordered by `id` from highest to lowest. The `date` column SHALL hold the booking's appointment date and time exactly as the system stores it (for example `2026-05-01T14:00`).
+
+#### Scenario: Row contents
+- **WHEN** a booking with id 7 for agent "Claude-9000", ailment "Token Anxiety", therapy "Context Window Expansion", appointment time `2026-05-01T14:00` and status `pending` exists
+- **THEN** the export contains the row `7,Claude-9000,Token Anxiety,Context Window Expansion,2026-05-01T14:00,pending`
+
+#### Scenario: Latest appointment first
+- **WHEN** bookings exist with appointment times `2026-05-01T14:00`, `2026-06-15T09:30` and `2026-05-20T11:00`
+- **THEN** the data rows appear in the order `2026-06-15T09:30`, `2026-05-20T11:00`, `2026-05-01T14:00`
+
+#### Scenario: Ties broken by id
+- **WHEN** two bookings, ids 3 and 5, share the appointment time `2026-05-01T14:00`
+- **THEN** the row for id 5 appears before the row for id 3
+
+#### Scenario: Every booking appears once
+- **WHEN** the system holds bookings in each of the statuses `pending`, `confirmed` and `complete`
+- **THEN** the export has one data row per booking and none is omitted or repeated
+
+### Requirement: Values are quoted per RFC 4180
+The export SHALL separate fields with commas and end every line, including the last, with CRLF. A field that contains a comma, a double quote, a carriage return or a line feed SHALL be enclosed in double quotes, with each double quote inside it doubled. Any other field SHALL be written as is, without quotes.
+
+#### Scenario: Field with a comma
+- **WHEN** a booking's therapy name is `Rest, Relaxation`
+- **THEN** that field is written as `"Rest, Relaxation"`
+
+#### Scenario: Field with a double quote
+- **WHEN** a booking's agent name is `The "Oracle"`
+- **THEN** that field is written as `"The ""Oracle"""`
+
+#### Scenario: Field with a line break
+- **WHEN** a booking's ailment name contains a line feed between two words
+- **THEN** that field is enclosed in double quotes and the line feed stays inside them, so the row is still one record
+
+#### Scenario: Plain field is not quoted
+- **WHEN** a booking's agent name is `BERT-icus`
+- **THEN** that field is written as `BERT-icus`, without quotes
+
+#### Scenario: Line endings
+- **WHEN** the export is generated
+- **THEN** the header row and every data row, including the last, end with CRLF
+
+### Requirement: Staff dashboard links to the export
+The staff dashboard SHALL show a link labelled "Download CSV" that points to `/dashboard/export.csv`.
+
+#### Scenario: Link on the dashboard
+- **WHEN** a signed-in staff member opens the staff dashboard
+- **THEN** the page contains a link labelled "Download CSV" whose target is `/dashboard/export.csv`
+
+#### Scenario: Link shown with no bookings
+- **WHEN** a signed-in staff member opens the staff dashboard and there are no bookings
+- **THEN** the "Download CSV" link is still shown
