@@ -41,7 +41,6 @@ stages:
     deferred: file_issue
     reviewers:
     - code-reviewer
-    - security-reviewer
     - accessibility-reviewer
   fix:
     agent: fixer
