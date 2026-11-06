@@ -93,4 +93,6 @@ in that change's `design.md`.
 
 AgentClinic's first version is complete: the content pages, the booking flow, the staff dashboard,
 an agent's appointments and the mobile polish. The factory plans and implements its changes from
-here on; the first of them is not yet planned.
+here on. The first, `bookings-csv-export`, is under way: group 1 is built (`app/utils/csv.ts`, which
+turns bookings into RFC 4180 CSV text, newest appointment first, with `app/test/csv.test.ts`). Next
+is group 2, the `/dashboard/export.csv` route.
