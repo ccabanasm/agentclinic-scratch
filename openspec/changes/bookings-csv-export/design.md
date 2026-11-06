@@ -9,6 +9,11 @@
   email anywhere (not in `db/schema.sql`, the booking form or `BookingDetail`).
 - `appointment_at` is stored as a local ISO-like string such as `2026-05-01T14:00`, so it sorts
   correctly as text.
+- `app/routes/dashboard.login.tsx` is nested under `dashboard.tsx`, whose loader calls
+  `requireStaffAuth`, which redirects an anonymous request to `/dashboard/login`. At HEAD a request
+  for the login page therefore redirects to itself and staff cannot sign in through a browser.
+- The booking action (`app/routes/book.tsx`) checks only that `appointmentAt` is non-empty; the
+  `datetime-local` input is the only thing that gives it the `YYYY-MM-DDTHH:MM` shape.
 - Staff routes call `requireStaffAuth` in their loader and action (AGENTS.md). Resource routes in
   Remix are routes without a default component; the server answers them with that route's loader
   only.
@@ -26,7 +31,8 @@
 **Non-Goals:**
 - No change to `getAllBookings()`, its ordering, `db/schema.sql` or the dashboard table.
 - No patient name or contact email (see proposal.md; a later change).
-- No filtering, paging, authentication scheme or spreadsheet-formula neutralising (see Risks).
+- No filtering, paging, authentication scheme or spreadsheet-formula neutralising in the CSV
+  builder (see Risks).
 
 ## Decisions
 
@@ -59,18 +65,46 @@ that a request to this URL runs only this loader and not `dashboard.tsx`'s (whic
 to the login). If it does run it, rename the file to `dashboard_.export[.]csv.tsx`, which keeps the
 URL and drops the nesting.
 
+**`appointment_at` is validated in the booking action.** The action rejects an `appointmentAt` that
+does not match `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$`, with the existing field error ("Please choose a
+date and time."), so the exported `date` keeps the shape the sort relies on and cannot begin with
+`=`, `+`, `-` or `@`. Rows stored before this change are not cleaned. Alternatives: neutralise in
+the CSV builder by prefixing a field that begins with `=`, `+`, `-`, `@`, tab or CR with `'`
+(rejected: it alters the values the integration receives and leaves the sort exposed to any
+non-conforming string); change nothing and leave it for code review (rejected: it would open a path
+from an anonymous form into a spreadsheet).
+
+**The login route is renamed to `app/routes/dashboard_.login.tsx`.** The trailing underscore drops
+the nesting under `dashboard.tsx`, so the URL stays `/dashboard/login` and the page is no longer
+wrapped by the dashboard's loader. The login route's loader and action do not change. Without it,
+staff could not reach the "Download CSV" link in a browser. Alternatives: fix it in a separate change
+merged first (rejected: the link would be unreachable in the meantime and the fix is one rename); ship
+the link and record the login bug as a known issue (rejected: the requirement's precondition, a
+signed-in staff member, could not be met through the UI).
+
 **"Download CSV" link is a plain `<a href="/dashboard/export.csv">` in `dashboard.tsx`**, above the
 table and rendered whether or not there are bookings. A Remix `<Link>` would try client-side
 navigation to a URL that has no UI. The browser's download behaviour comes from `Content-Disposition`.
 
 **Tests.**
 - `app/test/csv.test.ts` (node): the header row; a row's columns and order; newest first and the id
-  tie-break; no bookings gives the header only; quoting of a comma, a double quote, a line feed and a
-  carriage return; a plain field unquoted; CRLF endings.
+  tie-break (ids 9 and 10, passed with 9 first, so a missing or string-based tie-break fails);
+  no bookings gives the header only; quoting of a comma, a double quote, a line feed and a carriage
+  return; a plain field unquoted; CRLF endings.
 - `app/test/dashboard-export.test.ts` (node): imports the route's `loader` with `~/db.server`
-  mocked to return fixed rows, and checks status, `Content-Type`, the `Content-Disposition` filename
-  with fake timers set to a UTC instant (including 23:30 UTC), and the body. It does not assert
-  anything about requests without a session.
+  mocked to return fixed rows and `~/utils/auth.server` mocked so that `requireStaffAuth` resolves
+  (inert today, because the route does not import it), and checks status, `Content-Type`, the
+  `Content-Disposition` filename with fake timers set to a UTC instant, and the body. Two tests set
+  `process.env.TZ` (restored afterwards) to a zone east of UTC at 23:30 UTC and to a zone west of UTC
+  at 00:30 UTC, so a loader that formats the date from local getters fails. The tests do not assert
+  anything about requests without a session, and they hold whether or not an access check is added
+  later.
+- `app/test/book-action.test.ts` (node): calls the booking route's `action` with `~/db.server`
+  mocked; a formula-shaped `appointmentAt` returns the field error and creates no booking, and a
+  `YYYY-MM-DDTHH:MM` value creates one.
+- `app/test/dashboard-login-route.test.ts` (node): the login route is a top-level route, not nested
+  under `dashboard.tsx`. The anonymous GET returning 200 is checked against the production build in
+  the tasks.
 - `app/test/dashboard-link.test.tsx` (jsdom): renders the dashboard route with `@remix-run/react`
   and `StaffBookingList` mocked, in the pattern of `index.test.tsx`, and checks the "Download CSV"
   link and its `href`, with and without bookings.
@@ -86,12 +120,17 @@ navigation to a URL that has no UI. The browser's download behaviour comes from 
   patient names or contact emails to the export, that data would be public too, and the access
   question should be settled before then. [Risk] → The change adds no credential and the tests do
   not pin the open access, so adding a check later (a session, a shared token) does not break them.
-- **Spreadsheet formula injection.** A text value that begins with `=`, `+`, `-` or `@` is
-  written as is and a spreadsheet may evaluate it. The values exported are agent, ailment and
-  therapy names, which come from seed data, not from the booking form. [Risk] → Out of scope here;
-  neutralise such values in a follow-up if those names ever become user-supplied.
-- **Sorting by string.** Correct only while `appointment_at` keeps the `YYYY-MM-DDTHH:MM` shape the
-  booking form writes. [Risk] → The builder's tests pin the order with that shape.
+- **Spreadsheet formula injection.** Agent, ailment and therapy names come from seed data, but the
+  `date` column is `appointment_at`, which the booking action stored unvalidated, so an anonymous
+  POST to `/book` could place a value beginning with `=`, `+`, `-` or `@` in the export, where a
+  spreadsheet may evaluate it. [Risk] → The booking action now rejects any `appointment_at` not in
+  `YYYY-MM-DDTHH:MM` form (see Decisions). Bookings stored before this change are not cleaned. The
+  CSV builder does not neutralise such values; do that in a follow-up if the names ever become
+  user-supplied.
+- **Sorting by string.** Correct only while `appointment_at` keeps the `YYYY-MM-DDTHH:MM` shape.
+  Non-conforming values would also break the order (`=` sorts ahead of every date). [Risk] → The
+  booking action enforces that shape for new bookings; the builder's tests pin the order with it.
+  Rows stored before this change are not cleaned.
 - **Full table on every fetch.** The export reads every booking each time. [Trade-off] → Fine at the
   clinic's size; paging or an `If-Modified-Since` check can follow if it grows.
 
