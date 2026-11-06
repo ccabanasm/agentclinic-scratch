@@ -37,8 +37,20 @@ describe("session secret", () => {
     expect(await isStaffAuthenticated(request)).toBe(false);
   });
 
-  it("falls back to the development secret outside production", async () => {
-    vi.stubEnv("NODE_ENV", "test");
+  it("refuses to load under an unknown NODE_ENV without SESSION_SECRET", async () => {
+    vi.stubEnv("NODE_ENV", "staging");
+    delete process.env.SESSION_SECRET;
+    await expect(import("~/utils/auth.server")).rejects.toThrow(/SESSION_SECRET/);
+  });
+
+  it("refuses to load when NODE_ENV is unset without SESSION_SECRET", async () => {
+    vi.stubEnv("NODE_ENV", undefined);
+    delete process.env.SESSION_SECRET;
+    await expect(import("~/utils/auth.server")).rejects.toThrow(/SESSION_SECRET/);
+  });
+
+  it.each(["development", "test"])("falls back to the development secret when NODE_ENV is %s", async (env) => {
+    vi.stubEnv("NODE_ENV", env);
     delete process.env.SESSION_SECRET;
     const { createStaffSession, isStaffAuthenticated } = await import("~/utils/auth.server");
     const response = await createStaffSession("/dashboard");

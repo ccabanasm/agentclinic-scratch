@@ -1,15 +1,30 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { createCookieSessionStorage, redirect } from "@remix-run/node";
 
-// The development fallback is a public value, so production refuses to start without a real secret
-// instead of signing session cookies anyone can forge.
+// The development fallback is a public value, so only `development` and `test` may use it; every
+// other NODE_ENV (production, staging, unset) refuses to start without a real secret instead of
+// signing session cookies anyone can forge.
 function sessionSecret(): string {
   const secret = process.env.SESSION_SECRET;
   if (secret) return secret;
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("SESSION_SECRET must be set in production");
+  if (process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test") {
+    return "dev-secret-change-me";
   }
-  return "dev-secret-change-me";
+  throw new Error("SESSION_SECRET must be set unless NODE_ENV is development or test");
+}
+
+// Hash both sides so the comparison takes the same time whatever the lengths.
+function safeEqual(a: string, b: string): boolean {
+  const digest = (value: string) => createHash("sha256").update(value).digest();
+  return timingSafeEqual(digest(a), digest(b));
+}
+
+// The staff login compares against STAFF_PASSWORD. Unset or empty, no password matches, so an
+// empty submission never signs in.
+export function isValidStaffPassword(password: unknown): boolean {
+  const expected = process.env.STAFF_PASSWORD;
+  if (!expected || typeof password !== "string") return false;
+  return safeEqual(password, expected);
 }
 
 const sessionStorage = createCookieSessionStorage({
@@ -48,7 +63,5 @@ export function hasValidExportToken(request: Request): boolean {
   if (!expected) return false;
   const match = /^Bearer (.+)$/.exec(request.headers.get("Authorization") ?? "");
   if (!match) return false;
-  // Hash both sides so the comparison takes the same time whatever the lengths.
-  const digest = (value: string) => createHash("sha256").update(value).digest();
-  return timingSafeEqual(digest(match[1]), digest(expected));
+  return safeEqual(match[1], expected);
 }

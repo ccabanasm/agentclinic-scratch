@@ -79,7 +79,7 @@ from an anonymous form into a spreadsheet).
 
 **The login route is renamed to `app/routes/dashboard_.login.tsx`.** The trailing underscore drops
 the nesting under `dashboard.tsx`, so the URL stays `/dashboard/login` and the page is no longer
-wrapped by the dashboard's loader. The login route's loader and action do not change. Without it,
+wrapped by the dashboard's loader. The login route's loader does not change; its action now rejects an empty or missing password through `isValidStaffPassword` (constant-time, false when `STAFF_PASSWORD` is unset or empty) and its page announces the error (`aria-invalid`, `aria-describedby`, `autoFocus`). `.env.example` holds no secret values, and the session secret falls back to the public development value only when `NODE_ENV` is `development` or `test`. Without it,
 staff could not reach the "Download CSV" link in a browser. Alternatives: fix it in a separate change
 merged first (rejected: the link would be unreachable in the meantime and the fix is one rename); ship
 the link and record the login bug as a known issue (rejected: the requirement's precondition, a
