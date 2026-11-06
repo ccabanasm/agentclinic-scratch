@@ -1,7 +1,6 @@
 name: spec-driven
 unit: tasks-group
-human_approval:
-- merge
+human_approval: []
 stages:
   explore:
     agent: planner-explore
@@ -50,7 +49,7 @@ stages:
     stall_rounds: 2
     repair_passes: 1
   merge:
-    human_approval: true
+    human_approval: false
     gates:
     - ci_green
     - no_blocking_threads
