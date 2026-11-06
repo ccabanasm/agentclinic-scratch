@@ -1,0 +1,24 @@
+schema: spec-driven
+
+context: |
+  Project: AgentClinic, a satirical wellness clinic for AI agents seeking relief from their humans.
+  Agents browse ailments and therapies and book appointments; staff manage bookings from a
+  dashboard. The tone is playful and self-aware, a tongue-in-cheek take on being an AI in a human
+  world. Copy, seed data and test names keep that tone without getting in the way of the function.
+
+  Stack: TypeScript across server and UI. Remix (Vite, Node adapter) renders every page on the
+  server: a route's `loader` reads, its `action` handles a form. SQLite through better-sqlite3,
+  reached only from `*.server.ts` modules. PicoCSS, classless and semantic, with a minimal
+  `app/styles/` overlay only where PicoCSS falls short. npm is the package manager.
+
+  Constraints that are easy to get wrong:
+  - The UI is mobile-first: every page works from a 320 px phone to a wide desktop. Prefer
+    semantic HTML and PicoCSS defaults to custom breakpoints.
+  - Pages are server-rendered and forms work without JavaScript (progressive enhancement). A
+    form's action validates on the server whatever the client checked.
+  - Server-only code (`*.server.ts`, the database) is never imported by client code.
+  - The dated folders under `specs/` are the history of how the app was built. New work is
+    planned as OpenSpec changes under `openspec/changes/`, not as new dated folders.
+
+  Verification: `npm test` runs Vitest, `npm run typecheck` runs `tsc` and `npm run build` builds
+  the app. Every behaviour a spec states has a test that fails without it.
