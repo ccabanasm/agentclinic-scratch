@@ -53,8 +53,11 @@ end in CRLF, the last one included, per RFC 4180. Content type is `text/csv; cha
 there is no byte-order mark. Alternatives: LF endings (not RFC 4180) or a BOM for Excel (the
 integration is a scheduled fetch, not a person double-clicking a file).
 
-**`date` column is the stored `appointment_at` verbatim.** Not reformatted like the dashboard's
-`YYYY-MM-DD HH:MM`, so the integration receives the unambiguous ISO-style value the database holds.
+**`date` column is the stored `appointment_at` verbatim when it has the shape.** Not reformatted like
+the dashboard's `YYYY-MM-DD HH:MM`, so the integration receives the unambiguous ISO-style value the
+database holds. A stored value that does not match `YYYY-MM-DDTHH:MM` (a row from before the booking
+action checked the shape) is written with a leading `'`, so a spreadsheet reads it as text; a
+conforming value never changes.
 
 **Resource route `app/routes/dashboard.export[.]csv.tsx`.** The `[.]` escapes the dot so the URL is
 `/dashboard/export.csv`. The module has a `loader` and no default export. The loader calls
@@ -68,10 +71,10 @@ URL and drops the nesting.
 **`appointment_at` is validated in the booking action.** The action rejects an `appointmentAt` that
 does not match `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$`, with the existing field error ("Please choose a
 date and time."), so the exported `date` keeps the shape the sort relies on and cannot begin with
-`=`, `+`, `-` or `@`. Rows stored before this change are not cleaned. Alternatives: neutralise in
-the CSV builder by prefixing a field that begins with `=`, `+`, `-`, `@`, tab or CR with `'`
-(rejected: it alters the values the integration receives and leaves the sort exposed to any
-non-conforming string); change nothing and leave it for code review (rejected: it would open a path
+`=`, `+`, `-` or `@`. Rows stored before this change are not deleted or rewritten; the CSV builder
+prefixes their non-conforming `date` with `'` (see the `date` decision above). Alternatives: prefix
+every field that begins with `=`, `+`, `-`, `@`, tab or CR (rejected: it alters values the
+integration receives, and agent, ailment and therapy names are seed data, not user input); change nothing and leave it for code review (rejected: it would open a path
 from an anonymous form into a spreadsheet).
 
 **The login route is renamed to `app/routes/dashboard_.login.tsx`.** The trailing underscore drops
@@ -124,13 +127,14 @@ navigation to a URL that has no UI. The browser's download behaviour comes from 
   `date` column is `appointment_at`, which the booking action stored unvalidated, so an anonymous
   POST to `/book` could place a value beginning with `=`, `+`, `-` or `@` in the export, where a
   spreadsheet may evaluate it. [Risk] → The booking action now rejects any `appointment_at` not in
-  `YYYY-MM-DDTHH:MM` form (see Decisions). Bookings stored before this change are not cleaned. The
-  CSV builder does not neutralise such values; do that in a follow-up if the names ever become
-  user-supplied.
+  `YYYY-MM-DDTHH:MM` form (see Decisions). Bookings stored before this change are not rewritten, so the CSV builder writes a `date` that does not
+  match that form with a leading `'`. It does not neutralise agent, ailment or therapy names; do that
+  in a follow-up if they ever become user-supplied.
 - **Sorting by string.** Correct only while `appointment_at` keeps the `YYYY-MM-DDTHH:MM` shape.
   Non-conforming values would also break the order (`=` sorts ahead of every date). [Risk] → The
   booking action enforces that shape for new bookings; the builder's tests pin the order with it.
-  Rows stored before this change are not cleaned.
+  Rows stored before this change are not rewritten, so a non-conforming one can still sit out of
+  order.
 - **Full table on every fetch.** The export reads every booking each time. [Trade-off] → Fine at the
   clinic's size; paging or an `If-Modified-Since` check can follow if it grows.
 

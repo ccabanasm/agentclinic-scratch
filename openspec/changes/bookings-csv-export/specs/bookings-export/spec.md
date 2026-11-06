@@ -35,7 +35,7 @@ The first line of the export SHALL be a header row naming the columns `id`, `age
 - **THEN** the export contains the header row and no other rows
 
 ### Requirement: One row per booking, newest first
-The export SHALL contain exactly one row for each booking, ordered by appointment date and time from latest to earliest, with bookings that share an appointment time ordered by `id` from highest to lowest. The `date` column SHALL hold the booking's appointment date and time exactly as the system stores it (for example `2026-05-01T14:00`).
+The export SHALL contain exactly one row for each booking, ordered by appointment date and time from latest to earliest, with bookings that share an appointment time ordered by `id` from highest to lowest. The `date` column SHALL hold the booking's appointment date and time exactly as the system stores it (for example `2026-05-01T14:00`), except that a stored value that is not of the form `YYYY-MM-DDTHH:MM` SHALL be written with a leading `'`.
 
 #### Scenario: Row contents
 - **WHEN** a booking with id 7 for agent "Claude-9000", ailment "Token Anxiety", therapy "Context Window Expansion", appointment time `2026-05-01T14:00` and status `pending` exists
@@ -48,6 +48,11 @@ The export SHALL contain exactly one row for each booking, ordered by appointmen
 #### Scenario: Ties broken by id
 - **WHEN** two bookings, ids 9 and 10, share the appointment time `2026-05-01T14:00` and are passed to the export with id 9 first
 - **THEN** the row for id 10 appears before the row for id 9
+
+#### Scenario: Stored time that is not a plain date and time
+- **WHEN** a booking stored before the booking action checked the shape has the appointment time `=HYPERLINK("http://evil.example/","click")`
+- **THEN** its `date` field is written with a leading `'`, so the field is `"'=HYPERLINK(""http://evil.example/"",""click"")"`
+- **AND** a booking with the appointment time `2026-05-01T14:00` still has the `date` field `2026-05-01T14:00`
 
 #### Scenario: Every booking appears once
 - **WHEN** the system holds bookings in each of the statuses `pending`, `confirmed` and `complete`
@@ -92,7 +97,7 @@ The staff dashboard SHALL show a link labelled "Download CSV" that points to `/d
 - **THEN** the "Download CSV" link is still shown
 
 ### Requirement: Booking appointment times keep the exported shape
-The booking action SHALL reject an `appointmentAt` that does not match `YYYY-MM-DDTHH:MM`, with the field error "Please choose a date and time." and without creating a booking, so the `date` column of the export always has that shape and cannot begin with `=`, `+`, `-` or `@`.
+The booking action SHALL reject an `appointmentAt` that does not match `YYYY-MM-DDTHH:MM`, with the field error "Please choose a date and time." and without creating a booking, so the `date` column of the export has that shape for every booking created from now on and cannot begin with `=`, `+`, `-` or `@`.
 
 #### Scenario: Formula-shaped appointment time
 - **WHEN** an anonymous visitor submits the booking form with valid ids and `appointmentAt` set to `=HYPERLINK("http://evil.example/","click")`

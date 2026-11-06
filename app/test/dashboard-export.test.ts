@@ -1,4 +1,5 @@
 // @vitest-environment node
+import type { LoaderFunctionArgs } from "@remix-run/node";
 import type { BookingDetail } from "~/types";
 import { buildBookingsCsv } from "~/utils/csv";
 
@@ -33,8 +34,14 @@ import { loader } from "~/routes/dashboard.export[.]csv";
 
 const originalTz = process.env.TZ;
 
+// The loader declares no parameters today; pass real loader args so the tests keep working when it
+// starts reading the request.
 function callLoader() {
-  return loader();
+  return (loader as (args: LoaderFunctionArgs) => Promise<Response>)({
+    request: new Request("http://localhost/dashboard/export.csv"),
+    params: {},
+    context: {},
+  });
 }
 
 afterEach(() => {

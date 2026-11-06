@@ -1,6 +1,13 @@
 import type { BookingDetail } from "~/types";
 
 const HEADER = ["id", "agent", "ailment", "therapy", "date", "status"];
+const APPOINTMENT_AT_SHAPE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+
+// The booking action only stores this shape, but rows stored before it checked can hold any text,
+// including a spreadsheet formula. Mark those so a spreadsheet reads them as text.
+function dateField(appointmentAt: string): string {
+  return APPOINTMENT_AT_SHAPE.test(appointmentAt) ? appointmentAt : `'${appointmentAt}`;
+}
 
 function quoteField(value: string): string {
   if (/[,"\r\n]/.test(value)) {
@@ -22,7 +29,7 @@ export function buildBookingsCsv(bookings: BookingDetail[]): string {
     booking.agent_name,
     booking.ailment_name,
     booking.therapy_name,
-    booking.appointment_at,
+    dateField(booking.appointment_at),
     booking.status,
   ]);
   return [HEADER, ...rows]

@@ -98,5 +98,6 @@ here on. The first,
 RFC 4180 CSV text, newest appointment first, with `app/test/csv.test.ts`) and group 2 is built (the
 `/dashboard/export.csv` resource route, `app/routes/dashboard.export[.]csv.tsx`, with
 `app/test/dashboard-export.test.ts`; in the dev server it answers with a 200 and the CSV headers and
-does not run the dashboard loader). Next is group 3, the booking date check and the login route
-rename.
+does not run the dashboard loader). Tasks 3.1 and 3.2 are built too (the booking action rejects an
+`appointmentAt` that is not `YYYY-MM-DDTHH:MM`, with `app/test/book-action.test.ts`, and the CSV builder
+prefixes a stored date of any other shape with `'`). Next is the login route rename, tasks 3.3 to 3.5.

@@ -25,7 +25,8 @@ and cannot log in, so it needs a plain CSV endpoint of its own.
 - The booking action rejects an `appointmentAt` that is not in `YYYY-MM-DDTHH:MM` form, with its
   existing field error. It stored any non-empty string, and the export's `date` column carries that
   value, so an anonymous visitor could otherwise place spreadsheet formulas in the export. Bookings
-  stored before this change are not cleaned.
+  stored before this change are not rewritten; the export writes the `date` of any whose time is not
+  in that form with a leading `'`.
 - Add tests for the CSV rows, the quoting and the headers, for the booking date check and for the
   login route.
 - **Out of scope:** the original request also named a patient name and a contact email column. The
