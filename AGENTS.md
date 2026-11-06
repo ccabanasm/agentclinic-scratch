@@ -102,4 +102,5 @@ does not run the dashboard loader). Tasks 3.1 and 3.2 are built too (the booking
 `appointmentAt` that is not `YYYY-MM-DDTHH:MM`, with `app/test/book-action.test.ts`, and the CSV builder
 prefixes a stored date of any other shape with `'`). The export route now answers 401 unless the request has a staff session or `Authorization: Bearer
 <EXPORT_TOKEN>` (task 2.4), and the booking form announces field errors (task 3.6, with
-`app/test/booking-form.test.tsx`). Next is the login route rename, tasks 3.3 to 3.5.
+`app/test/booking-form.test.tsx`). In production `app/utils/auth.server.ts` now throws at load without `SESSION_SECRET` instead of signing
+with a public fallback (`app/test/auth-session-secret.test.ts`). Next is the login route rename, tasks 3.3 to 3.5.

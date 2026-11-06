@@ -1,13 +1,24 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { createCookieSessionStorage, redirect } from "@remix-run/node";
 
+// The development fallback is a public value, so production refuses to start without a real secret
+// instead of signing session cookies anyone can forge.
+function sessionSecret(): string {
+  const secret = process.env.SESSION_SECRET;
+  if (secret) return secret;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("SESSION_SECRET must be set in production");
+  }
+  return "dev-secret-change-me";
+}
+
 const sessionStorage = createCookieSessionStorage({
   cookie: {
     name: "staff_session",
     httpOnly: true,
     sameSite: "lax",
     maxAge: 60 * 60 * 8, // 8 hours
-    secrets: [process.env.SESSION_SECRET ?? "dev-secret-change-me"],
+    secrets: [sessionSecret()],
     secure: process.env.NODE_ENV === "production",
   },
 });
