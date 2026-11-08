@@ -33,7 +33,9 @@ stages:
     pause_after_group: true
   verify:
     commands: project.commands.verify
-    holdout: null
+    holdout:
+      command: npx vitest run {holdout}
+      mount: .factory/holdout
     rerun_timeouts_serially: false
   code_review:
     verdict: all-ready
