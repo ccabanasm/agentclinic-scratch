@@ -94,5 +94,4 @@ in that change's `design.md`.
 AgentClinic's first version is complete: the content pages, the booking flow, the staff dashboard,
 an agent's appointments and the mobile polish. The factory plans and implements its changes from
 here on. `bookings-csv-export` is archived in `openspec/changes/archive/2026-11-06-bookings-csv-export`.
-`booking-summary` is in progress: the staff dashboard's "Clinic at a glance" section
-(`app/utils/summary.ts`, the dashboard loader and route) is built; archiving the change is next.
+`booking-summary` is archived in `openspec/changes/archive/2026-11-08-booking-summary`.
