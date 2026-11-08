@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-08 · booking-summary
+
+- The staff dashboard shows a "Clinic at a glance" section between the "Download CSV" link and the booking list: the total, the pending, confirmed and complete counts, the top therapy with its count and the next appointment, or "No bookings yet." when there are none.
+- `summarizeBookings` in `app/utils/summary.ts` computes it from the bookings and `now`. The next appointment is the earliest open booking of the exact form `YYYY-MM-DDTHH:MM` at or after `now`, the lower id winning a tie; a booking with any other time still counts in the totals and the top therapy.
+- `now` is the server's local time to the minute, not UTC, so "next appointment" is right when the server runs in the clinic's time zone.
+- The database, the booking action, the CSV export and the status buttons are untouched.
+
 ## 2026-11-06 · bookings-csv-export
 
 - Added `/dashboard/export.csv`, a resource route that returns every booking as CSV (`id`, `agent`, `ailment`, `therapy`, `date`, `status`), newest appointment first, quoted per RFC 4180, as an attachment named `bookings-<YYYY-MM-DD>.csv`. It serves a signed-in staff session or `Authorization: Bearer <EXPORT_TOKEN>` and answers anything else with 401. The builder is `app/utils/csv.ts`.
