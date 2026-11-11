@@ -56,7 +56,7 @@ agents:
   accessibility-reviewer:
     version: 3
   code-reviewer:
-    version: 3
+    version: 4
   fixer:
     version: 1
   implementer:
