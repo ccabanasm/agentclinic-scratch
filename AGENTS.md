@@ -37,7 +37,7 @@ app/
     _index, agents, ailments, therapies    public content pages
     book, book.confirmation                booking flow (form, action, confirmation)
     my-appointments                        an agent's own bookings
-    dashboard, dashboard.login             staff dashboard, behind a session
+    dashboard, dashboard_.login            staff dashboard behind a session, and its login page outside it
   components/           presentational components the routes render
   db.server.ts          every database query; the only module that opens SQLite
   utils/auth.server.ts  the staff session: requireStaffAuth, createStaffSession
