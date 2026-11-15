@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-15 · fix-issue-33
+
+- The staff login page's title "Staff Login" is now an `h1`, so the page has a main heading like the site's other pages; the site header's `h2` is unchanged.
+
 ## 2026-11-08 · booking-summary
 
 - The staff dashboard shows a "Clinic at a glance" section between the "Download CSV" link and the booking list: the total, the pending, confirmed and complete counts, the top therapy with its count and the next appointment, or "No bookings yet." when there are none.
