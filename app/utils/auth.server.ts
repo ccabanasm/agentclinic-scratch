@@ -1,13 +1,19 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { createCookieSessionStorage, redirect } from "@remix-run/node";
 
+// Only `development` and `test` are development environments.
+function isDevelopmentEnv(): boolean {
+  return process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test";
+}
+
 // The development fallback is a public value, so only `development` and `test` may use it; every
 // other NODE_ENV (production, staging, unset) refuses to start without a real secret instead of
-// signing session cookies anyone can forge.
+// signing session cookies anyone can forge. The same predicate decides `Secure` on the staff
+// session cookie, so a process that starts without a fallback secret also sends it over HTTPS only.
 function sessionSecret(): string {
   const secret = process.env.SESSION_SECRET;
   if (secret) return secret;
-  if (process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test") {
+  if (isDevelopmentEnv()) {
     return "dev-secret-change-me";
   }
   throw new Error("SESSION_SECRET must be set unless NODE_ENV is development or test");
@@ -34,7 +40,7 @@ const sessionStorage = createCookieSessionStorage({
     sameSite: "lax",
     maxAge: 60 * 60 * 8, // 8 hours
     secrets: [sessionSecret()],
-    secure: process.env.NODE_ENV === "production",
+    secure: !isDevelopmentEnv(),
   },
 });
 

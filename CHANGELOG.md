@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-15 · fix-issue-35
+
+- The staff session cookie is now `Secure` whenever `NODE_ENV` is not `development` or `test`, the same rule the session-secret guard uses, so `staging` and unset `NODE_ENV` deployments no longer send it over plain HTTP. A non-development build must be served over HTTPS for staff sign-in to work in browsers that refuse a `Secure` cookie on plain HTTP.
+
 ## 2026-11-15 · fix-issue-35 · plan review fold · round 1
 
 - f_01M7GS8C4KVEN861YA88MNPMHH_0 Medium · finding · `tasks.md`, group 1, task 1.2: the grep check is now `grep -n 'process.env.NODE_ENV' app/utils/auth.server.ts`, which must show `process.env.NODE_ENV` only inside `isDevelopmentEnv()`; the guard's error message and the comments keep mentioning `NODE_ENV`.
