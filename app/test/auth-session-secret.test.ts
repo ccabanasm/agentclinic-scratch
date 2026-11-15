@@ -59,3 +59,57 @@ describe("session secret", () => {
     expect(await isStaffAuthenticated(request)).toBe(true);
   });
 });
+
+describe("staff session cookie", () => {
+  const secure = /;\s*Secure\s*(;|$)/;
+
+  beforeEach(() => {
+    vi.resetModules();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  async function issuedCookie(): Promise<string> {
+    const { createStaffSession } = await import("~/utils/auth.server");
+    const response = await createStaffSession("/dashboard");
+    return response.headers.get("Set-Cookie") ?? "";
+  }
+
+  it("is Secure when NODE_ENV is production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("SESSION_SECRET", "a-real-secret");
+    expect(await issuedCookie()).toMatch(secure);
+  });
+
+  it("is Secure when NODE_ENV is staging", async () => {
+    vi.stubEnv("NODE_ENV", "staging");
+    vi.stubEnv("SESSION_SECRET", "a-real-secret");
+    expect(await issuedCookie()).toMatch(secure);
+  });
+
+  it("is Secure when NODE_ENV is unset", async () => {
+    vi.stubEnv("NODE_ENV", undefined);
+    vi.stubEnv("SESSION_SECRET", "a-real-secret");
+    expect(await issuedCookie()).toMatch(secure);
+  });
+
+  it("is not Secure when NODE_ENV is development", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    delete process.env.SESSION_SECRET;
+    const cookie = await issuedCookie();
+    expect(cookie).not.toMatch(secure);
+    expect(cookie.startsWith("staff_session=")).toBe(true);
+    expect(cookie).toContain("HttpOnly");
+  });
+
+  it("is not Secure when NODE_ENV is test", async () => {
+    vi.stubEnv("NODE_ENV", "test");
+    delete process.env.SESSION_SECRET;
+    const cookie = await issuedCookie();
+    expect(cookie).not.toMatch(secure);
+    expect(cookie.startsWith("staff_session=")).toBe(true);
+    expect(cookie).toContain("HttpOnly");
+  });
+});
