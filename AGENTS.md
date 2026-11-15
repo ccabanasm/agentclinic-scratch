@@ -95,4 +95,4 @@ AgentClinic's first version is complete: the content pages, the booking flow, th
 an agent's appointments and the mobile polish. The factory plans and implements its changes from
 here on. `bookings-csv-export` is archived in `openspec/changes/archive/2026-11-06-bookings-csv-export`.
 `booking-summary` is archived in `openspec/changes/archive/2026-11-08-booking-summary`.
-`fix-issue-33` group 1 is built: the staff login page's title is an `h1`. The change is not archived yet.
+`fix-issue-33` is archived in `openspec/changes/archive/2026-11-15-fix-issue-33`. The change is not archived yet.
