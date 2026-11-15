@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-15 · fix-issue-35 · plan review fold · round 1
+
+- f_01M7GS8C4KVEN861YA88MNPMHH_0 Medium · finding · `tasks.md`, group 1, task 1.2: the grep check is now `grep -n 'process.env.NODE_ENV' app/utils/auth.server.ts`, which must show `process.env.NODE_ENV` only inside `isDevelopmentEnv()`; the guard's error message and the comments keep mentioning `NODE_ENV`.
+  Why: `grep -n NODE_ENV` always matches the throw on line 13 of `app/utils/auth.server.ts`, a string literal the design's Non-Goals forbid changing, so the old check failed on a correct implementation.
+  Alternative not taken: rewording the error message so the plain `NODE_ENV` grep passes, which the design forbids.
+- f_01M7GS8C4KVEN861YA88MNPMHH_1 Medium · finding · `tasks.md`, group 1, task 1.2: each of the five tests is now shown to fail under a plausible bug: `secure: process.env.NODE_ENV === "production"` fails `staging` and `unset`, `secure: true` fails `development` and `test`, and removing `secure` fails `production`; restoring `secure: !isDevelopmentEnv()` passes all five.
+  Why: the `production`, `development` and `test` tests passed both before and after the fix, so nothing showed they could fail (lesson `openspec-named-tests-must-fail-on-a-plausible-bug`).
+  Alternative not taken: keeping the single `=== "production"` mutation and trusting the design's statement of what the other three tests catch.
+
 ## 2026-11-15 · fix-issue-33
 
 - The staff login page's title "Staff Login" is now an `h1`, so the page has a main heading like the site's other pages; the site header's `h2` is unchanged.
