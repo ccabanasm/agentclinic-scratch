@@ -27,7 +27,7 @@ export default function DashboardLoginRoute() {
   return (
     <main className="login-page">
       <article>
-        <h2>Staff Login</h2>
+        <h1>Staff Login</h1>
         <form method="post">
           <label>
             Password

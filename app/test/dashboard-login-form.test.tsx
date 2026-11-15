@@ -32,4 +32,23 @@ describe("staff login form", () => {
     expect(input).not.toHaveAttribute("aria-describedby");
     expect(input).not.toHaveFocus();
   });
+
+  it("has a level-1 heading named Staff Login", () => {
+    useActionData.mockReturnValue(undefined);
+    render(<DashboardLoginRoute />);
+    expect(screen.getByRole("heading", { level: 1, name: "Staff Login" })).toBeInTheDocument();
+  });
+
+  it("has no level-2 heading named Staff Login", () => {
+    useActionData.mockReturnValue(undefined);
+    render(<DashboardLoginRoute />);
+    expect(screen.queryByRole("heading", { level: 2, name: "Staff Login" })).toBeNull();
+  });
+
+  it("keeps the level-1 heading after a failed login", () => {
+    useActionData.mockReturnValue({ error: "Invalid password." });
+    render(<DashboardLoginRoute />);
+    expect(screen.getByRole("heading", { level: 1, name: "Staff Login" })).toBeInTheDocument();
+    expect(screen.getByText("Invalid password.")).toBeInTheDocument();
+  });
 });
