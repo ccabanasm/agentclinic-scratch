@@ -1,5 +1,41 @@
 # Changelog
 
+## 2026-11-16 · fix-issue-64 · plan review fold · round 2
+
+- f_01M7JG0HSN6GJ34STP4EW8KPRX_0 High · finding · `tasks.md`, group 1, tasks 1.1, 1.3 to 1.5: task 1.1 now gives the lesson's exact new closing sentence and verifies it with `grep -cF` printing 1, `grep -cF 'plain `## YYYY-MM-DD` heading'` printing 0 and `git diff -U0` showing the single hunk `@@ -9 +9 @@`; a new unticked task 1.4 adds the `## <date> · fix-issue-64` changelog entry; the verify task is now 1.5; task 1.3's `git status` allows the lesson file and `CHANGELOG.md`.
+  Why: the round 1 commit (ccdd0c8) changed only `CHANGELOG.md`, `design.md` and `proposal.md`, so `tasks.md` still said "so that it also requires", kept "plain `## YYYY-MM-DD` heading" and had no task adding the entry that `design.md` calls task 1.4.
+  Alternative not taken: editing the round 1 changelog entry instead, which would rewrite recorded history; the tasks are what was missing.
+- f_01M7JFSQQ99CV86YVFSWZRWX9M_0 Medium · finding · `tasks.md`, group 1, task 1.1: the exact sentence describes the form as one bullet under a `## YYYY-MM-DD · <change>` heading with no fold suffix, and the words "plain `## YYYY-MM-DD` heading" are gone.
+  Why: `grep -n '^## ' CHANGELOG.md` shows every one-change entry since 2026-11-06 with `· <change>`; only the 2026-04-25 and 2026-04-26 entries are bare dates. Round 1 recorded this edit but `tasks.md` never received it.
+  Alternative not taken: keeping the "plain heading" clause beside the exemplar, which leaves two wordings of the heading in one lesson.
+- f_01M7JFSQQ99CV86YVFSWZRWX9M_1 Medium · finding · `tasks.md`, group 1, task 1.1: the exact sentence includes "after confirming that heading exists in `CHANGELOG.md`", so the lesson carries the check `design.md` relies on.
+  Why: no task put the existence check into the lesson, only task 1.2 checked the exemplar once.
+  Alternative not taken: deleting the first clause of the design's stale-exemplar mitigation.
+- f_01M7JFSQQ99CV86YVFSWZRWX9M_2 Medium · finding · `tasks.md`, group 1, tasks 1.1 and 1.2: the checks now fail on a wrong edit: the exact sentence counts 1, the old heading wording counts 0, and task 1.2 counts `entries below it` and `the newest entry` each equal to 1.
+  Why: `grep -c 'fix-issue-33'` passes on any mention, and "may match only where the lesson quotes it" is a judgement; the lesson body is one line, so `grep -n` prints it whole.
+  Alternative not taken: keeping the judgement-based check.
+- f_01M7JFSQQ99CV86YVFSWZRWX9M_3 Medium · finding · `tasks.md`, group 1, new task 1.4: the change's own `## <date> · fix-issue-64` entry is now delivered by an unticked task; `proposal.md` and `design.md` already stated it in round 1.
+  Why: AGENTS.md says `CHANGELOG.md` records each merged change, and no task made the entry.
+  Alternative not taken: stating that a lesson-only change is exempt from the rule.
+
+## 2026-11-16 · fix-issue-64 · plan review fold · round 1 (questions answered by the reviewer's recommendation)
+
+- f_01M7JFSQQ99CV86YVFSWZRWX9M_0 Medium · finding · `tasks.md`, group 1, task 1.1: the lesson's new closing sentence now says the entry's form is one bullet under a `## YYYY-MM-DD · <change>` heading with no fold suffix, and drops the words "plain `## YYYY-MM-DD` heading"; `design.md` says the same.
+  Why: `grep -n '^## ' CHANGELOG.md` shows every one-change entry since 2026-11-06 headed `## YYYY-MM-DD · <change>` (lines 3, 16, 20, 27); only lines 89 and 94 are bare dates, so the old clause contradicted the `fix-issue-33` exemplar.
+  Alternative not taken: keeping the "plain heading" clause and only adding the exemplar, which leaves two wordings of the heading in one lesson.
+- f_01M7JFSQQ99CV86YVFSWZRWX9M_1 Medium · finding · `tasks.md`, group 1, task 1.1: the lesson's sentence now includes "after confirming that heading exists in `CHANGELOG.md`", so the mitigation `design.md` relies on is in the lesson; the design points at task 1.1 for it.
+  Why: `design.md` said the lesson tells the planner to check the named entry exists, but no task put that into the lesson.
+  Alternative not taken: deleting the first clause of the design's stale-exemplar mitigation.
+- f_01M7JFSQQ99CV86YVFSWZRWX9M_2 Medium · finding · `tasks.md`, group 1, tasks 1.1 and 1.2: task 1.1 gives the exact sentence and checks it with `grep -cF` printing 1 and `grep -cF 'plain `## YYYY-MM-DD` heading'` printing 0; task 1.2 counts `grep -o 'entries below it' ... | wc -l` and the same for `the newest entry`, each equal to 1.
+  Why: the lesson body is one line, so `grep -c 'fix-issue-33'` and `grep -n 'entries below it'` could not tell a correct edit from one that only mentions the change or keeps the ambiguous wording as advice.
+  Alternative not taken: keeping "may match only where the lesson quotes it", a reader's judgement rather than a check.
+- f_01M7JFSQQ99CV86YVFSWZRWX9M_3 Medium · finding · `proposal.md`, What Changes, Impact; `design.md`, Non-Goals and Decisions; `tasks.md`, new task 1.4: the change now adds its own `## <date> · fix-issue-64` changelog entry with one bullet in the `fix-issue-33` form, through a new unticked task 1.4 (the old 1.4 is now 1.5); the proposal's "no CHANGELOG entry" is replaced.
+  Why: AGENTS.md says `CHANGELOG.md` records each merged change and every archived OpenSpec change has an entry; the plan gave no exception.
+  Alternative not taken: stating that a lesson-only change is exempt from AGENTS.md's rule.
+- q_01M7JFSQQ99CV86YVFSWZRWX9M_0 Medium · question · `proposal.md`, What Changes: answered yes, so "No behaviour changes, so no CHANGELOG entry." is replaced by one entry, `## <date> · fix-issue-64`, with one bullet in the form of the `fix-issue-33` entry, because AGENTS.md records each merged change.
+  Why: AGENTS.md line "`CHANGELOG.md` records each merged change, newest date first."
+  Alternative not taken: No, keep the plan as written and say why lesson-only changes are exempt from AGENTS.md's rule.
+
 ## 2026-11-15 · fix-issue-35
 
 - The staff session cookie is now `Secure` whenever `NODE_ENV` is not `development` or `test`, the same rule the session-secret guard uses, so `staging` and unset `NODE_ENV` deployments no longer send it over plain HTTP. A non-development build must be served over HTTPS for staff sign-in to work in browsers that refuse a `Secure` cookie on plain HTTP.
