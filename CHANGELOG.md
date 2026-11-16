@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-16 · fix-issue-50
+
+- The staff dashboard's booking list now sits under its own level-2 "Bookings" heading, after the "Clinic at a glance" section, so the page's outline names both parts; the `dashboard-summary` spec states it, and three tests in `app/test/dashboard-summary.test.tsx` pin it.
+
 ## 2026-11-16 · fix-issue-59
 
 - The staff login page's requirement is now "exactly one level-1 heading, named "Staff Login""; two tests in `app/test/dashboard-login-form.test.tsx` count the level-1 headings, so a second `h1` or a renamed title fails them. The route is unchanged.

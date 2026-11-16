@@ -49,6 +49,36 @@ test("dashboard summary section is headed Clinic at a glance and comes before th
   expect(heading.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
+test("dashboard Bookings heading is a level-2 heading between the summary section and the booking list", () => {
+  const { container } = renderWith(summary);
+  const heading = screen.getByRole("heading", { level: 2, name: "Bookings" });
+  const glance = screen.getByRole("heading", { name: "Clinic at a glance" });
+  const section = container.querySelector("section") as HTMLElement;
+  const list = screen.getByText("1 bookings listed");
+  expect(glance.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(section.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(section).not.toContainElement(heading);
+  expect(heading.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
+test("dashboard keeps the Bookings heading when there are no bookings", () => {
+  renderWith(
+    { total: 0, byStatus: { pending: 0, confirmed: 0, complete: 0 }, topTherapy: null, nextAppointment: null },
+    [],
+  );
+  const heading = screen.getByRole("heading", { level: 2, name: "Bookings" });
+  const empty = screen.getByText("No bookings yet.");
+  const list = screen.getByText("0 bookings listed");
+  expect(empty.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(heading.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
+test("dashboard has exactly one heading named Bookings and it is level 2", () => {
+  renderWith(summary);
+  expect(screen.getAllByRole("heading", { name: "Bookings" })).toHaveLength(1);
+  expect(screen.getByRole("heading", { level: 2, name: "Bookings" })).toBeInTheDocument();
+});
+
 test("dashboard summary shows the total, the status counts, the top therapy and the next appointment", () => {
   renderWith(summary);
   expect(valueOf("Total")).toBe("5");

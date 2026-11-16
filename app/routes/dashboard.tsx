@@ -69,6 +69,7 @@ export default function DashboardRoute() {
           </dl>
         )}
       </section>
+      <h2>Bookings</h2>
       <StaffBookingList bookings={bookings} />
     </main>
   );
