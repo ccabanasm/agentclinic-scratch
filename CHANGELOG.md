@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-16 · fix-issue-59
+
+- The staff login page's requirement is now "exactly one level-1 heading, named "Staff Login""; two tests in `app/test/dashboard-login-form.test.tsx` count the level-1 headings, so a second `h1` or a renamed title fails them. The route is unchanged.
+
 ## 2026-11-16 · fix-issue-59 · plan review fold · round 1
 
 - f_01M7JSB2T8NS4Y6S6GJYG6FGT1_0 Medium · finding · `tasks.md`, group 1, tasks 1.1 and 1.2; `design.md`, Decisions: the two tightened tests now keep the exact name check `getByRole("heading", { level: 1, name: "Staff Login" })` beside the count of 1, and task 1.2 adds a second temporary mutation, `<h1>Staff Login Portal</h1>`, on which both tests must fail.
