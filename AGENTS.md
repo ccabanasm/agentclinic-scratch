@@ -96,3 +96,5 @@ an agent's appointments and the mobile polish. The factory plans and implements 
 here on. `bookings-csv-export` is archived in `openspec/changes/archive/2026-11-06-bookings-csv-export`.
 `booking-summary` is archived in `openspec/changes/archive/2026-11-08-booking-summary`.
 `fix-issue-33` is archived in `openspec/changes/archive/2026-11-15-fix-issue-33`. `fix-issue-35` is archived in `openspec/changes/archive/2026-11-15-fix-issue-35`. `fix-issue-64` is archived in `openspec/changes/archive/2026-11-16-fix-issue-64`. `fix-issue-59` is archived in `openspec/changes/archive/2026-11-16-fix-issue-59`.
+
+`fix-issue-50` is archived in `openspec/changes/archive/2026-11-16-fix-issue-50`.
