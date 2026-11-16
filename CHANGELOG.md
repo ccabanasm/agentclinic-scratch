@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-16 · fix-issue-64
+
+- The lesson `openspec-one-fact-one-wording-across-change-files` now asks a task that adds a changelog entry to name an existing entry by its heading as the form to copy, so a task no longer describes the form as "the entries below it" or "the newest entry".
+
 ## 2026-11-16 · fix-issue-64 · plan review fold · round 2
 
 - f_01M7JG0HSN6GJ34STP4EW8KPRX_0 High · finding · `tasks.md`, group 1, tasks 1.1, 1.3 to 1.5: task 1.1 now gives the lesson's exact new closing sentence and verifies it with `grep -cF` printing 1, `grep -cF 'plain `## YYYY-MM-DD` heading'` printing 0 and `git diff -U0` showing the single hunk `@@ -9 +9 @@`; a new unticked task 1.4 adds the `## <date> · fix-issue-64` changelog entry; the verify task is now 1.5; task 1.3's `git status` allows the lesson file and `CHANGELOG.md`.
