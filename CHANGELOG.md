@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-11-16 · fix-issue-64 · plan review fold · round 2
+
+- f_01M7JG0HSN6GJ34STP4EW8KPRX_0 High · finding · `tasks.md`, group 1, tasks 1.1, 1.3 to 1.5: task 1.1 now gives the lesson's exact new closing sentence and verifies it with `grep -cF` printing 1, `grep -cF 'plain `## YYYY-MM-DD` heading'` printing 0 and `git diff -U0` showing the single hunk `@@ -9 +9 @@`; a new unticked task 1.4 adds the `## <date> · fix-issue-64` changelog entry; the verify task is now 1.5; task 1.3's `git status` allows the lesson file and `CHANGELOG.md`.
+  Why: the round 1 commit (ccdd0c8) changed only `CHANGELOG.md`, `design.md` and `proposal.md`, so `tasks.md` still said "so that it also requires", kept "plain `## YYYY-MM-DD` heading" and had no task adding the entry that `design.md` calls task 1.4.
+  Alternative not taken: editing the round 1 changelog entry instead, which would rewrite recorded history; the tasks are what was missing.
+- f_01M7JFSQQ99CV86YVFSWZRWX9M_0 Medium · finding · `tasks.md`, group 1, task 1.1: the exact sentence describes the form as one bullet under a `## YYYY-MM-DD · <change>` heading with no fold suffix, and the words "plain `## YYYY-MM-DD` heading" are gone.
+  Why: `grep -n '^## ' CHANGELOG.md` shows every one-change entry since 2026-11-06 with `· <change>`; only the 2026-04-25 and 2026-04-26 entries are bare dates. Round 1 recorded this edit but `tasks.md` never received it.
+  Alternative not taken: keeping the "plain heading" clause beside the exemplar, which leaves two wordings of the heading in one lesson.
+- f_01M7JFSQQ99CV86YVFSWZRWX9M_1 Medium · finding · `tasks.md`, group 1, task 1.1: the exact sentence includes "after confirming that heading exists in `CHANGELOG.md`", so the lesson carries the check `design.md` relies on.
+  Why: no task put the existence check into the lesson, only task 1.2 checked the exemplar once.
+  Alternative not taken: deleting the first clause of the design's stale-exemplar mitigation.
+- f_01M7JFSQQ99CV86YVFSWZRWX9M_2 Medium · finding · `tasks.md`, group 1, tasks 1.1 and 1.2: the checks now fail on a wrong edit: the exact sentence counts 1, the old heading wording counts 0, and task 1.2 counts `entries below it` and `the newest entry` each equal to 1.
+  Why: `grep -c 'fix-issue-33'` passes on any mention, and "may match only where the lesson quotes it" is a judgement; the lesson body is one line, so `grep -n` prints it whole.
+  Alternative not taken: keeping the judgement-based check.
+- f_01M7JFSQQ99CV86YVFSWZRWX9M_3 Medium · finding · `tasks.md`, group 1, new task 1.4: the change's own `## <date> · fix-issue-64` entry is now delivered by an unticked task; `proposal.md` and `design.md` already stated it in round 1.
+  Why: AGENTS.md says `CHANGELOG.md` records each merged change, and no task made the entry.
+  Alternative not taken: stating that a lesson-only change is exempt from the rule.
+
 ## 2026-11-16 · fix-issue-64 · plan review fold · round 1 (questions answered by the reviewer's recommendation)
 
 - f_01M7JFSQQ99CV86YVFSWZRWX9M_0 Medium · finding · `tasks.md`, group 1, task 1.1: the lesson's new closing sentence now says the entry's form is one bullet under a `## YYYY-MM-DD · <change>` heading with no fold suffix, and drops the words "plain `## YYYY-MM-DD` heading"; `design.md` says the same.
