@@ -10,7 +10,7 @@ The lesson `openspec-one-fact-one-wording-across-change-files` already tells a p
 
 - Tighten the lesson `docs/lessons/openspec-one-fact-one-wording-across-change-files.md` so a task that asks for a CHANGELOG entry must name an exemplar entry by its heading (for example the `## 2026-11-15 · fix-issue-33` entry) and must not point at "the entries below it", because a plan-review fold adds longer entries above older ones.
 - The archived `fix-issue-35` change is not edited: the archive is the dated record of merged work.
-- No app code, spec, test, `AGENTS.md`, `openspec/config.yaml` or `CHANGELOG.md` changes. No behaviour changes, so no CHANGELOG entry.
+- No app code, spec, test, `AGENTS.md` or `openspec/config.yaml` changes. `CHANGELOG.md` gets one entry, `## <date> · fix-issue-64`, with one bullet in the form of the `## 2026-11-15 · fix-issue-33` entry, because AGENTS.md records each merged change.
 
 ## Capabilities
 
@@ -24,5 +24,5 @@ None. This is a docs-only change to a lesson, so the change sets `skip_specs: tr
 
 ## Impact
 
-- One file edited: `docs/lessons/openspec-one-fact-one-wording-across-change-files.md`. Its `globs` already match tracked files, so its header stays as it is.
+- Two files edited: `docs/lessons/openspec-one-fact-one-wording-across-change-files.md` and `CHANGELOG.md`. The lesson's `globs` already match tracked files, so its header stays as it is. The changelog gets only this change's own entry.
 - Planners and reviewers of later changes receive the sharper wording through the project's lesson tools.
