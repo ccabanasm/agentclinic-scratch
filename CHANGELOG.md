@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-16 · fix-issue-59 · plan review fold · round 1
+
+- f_01M7JSB2T8NS4Y6S6GJYG6FGT1_0 Medium · finding · `tasks.md`, group 1, tasks 1.1 and 1.2; `design.md`, Decisions: the two tightened tests now keep the exact name check `getByRole("heading", { level: 1, name: "Staff Login" })` beside the count of 1, and task 1.2 adds a second temporary mutation, `<h1>Staff Login Portal</h1>`, on which both tests must fail.
+  Why: the planned `toHaveTextContent("Staff Login")` is a partial case-sensitive match (`node_modules/@testing-library/jest-dom/README.md:982-983`), so it loosened the exact `name: "Staff Login"` check and passed a renamed title; the "Welcome back" mutation only added a second `h1`.
+  Alternative not taken: `expect(h1s[0]).toHaveAccessibleName("Staff Login")`, which also matches exactly but adds a second way to state the name beside the existing `getByRole` form.
+
 ## 2026-11-16 · fix-issue-64
 
 - The lesson `openspec-one-fact-one-wording-across-change-files` now asks a task that adds a changelog entry to name an existing entry by its heading as the form to copy, so a task no longer describes the form as "the entries below it" or "the newest entry".
