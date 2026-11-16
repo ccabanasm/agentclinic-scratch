@@ -1,0 +1,8 @@
+# Tasks
+
+## 1. Changelog-entry wording
+
+- [ ] 1.1 In `docs/lessons/openspec-one-fact-one-wording-across-change-files.md`, change the closing clause "name the date as the day the task is done and the form of the entry (a one-line bullet under a plain `## YYYY-MM-DD` heading, not the longer fold entries)" so that it also requires the task to name one existing plain entry by its heading as the form to copy, for example `## 2026-11-15 · fix-issue-33`, and says never to write "the entries below it" or "the newest entry", because a plan-review fold adds longer `· plan review fold · round N` entries above older ones. Leave the header block unchanged and keep the lesson one paragraph. Verify with `git diff --stat` showing only this file, `git diff` showing the `+++` header lines untouched, and `grep -c 'fix-issue-33' docs/lessons/openspec-one-fact-one-wording-across-change-files.md` printing a number above 0.
+- [ ] 1.2 Check that the exemplar the lesson names exists: `grep -n '^## 2026-11-15 · fix-issue-33$' CHANGELOG.md` must print one line. Check the lesson no longer leaves the ambiguous wording as advice: `grep -n 'entries below it' docs/lessons/openspec-one-fact-one-wording-across-change-files.md` may match only where the lesson quotes it as the wording to avoid.
+- [ ] 1.3 Run `factory lessons check`; it must pass. If it reports the lesson is out of date, run `factory lessons render` and then `factory lessons check` again; `git status` must show only the lesson file changed.
+- [ ] 1.4 Run `npm run typecheck`, `npm test` and `npm run build`; all three must pass. Run `openspec validate fix-issue-64 --strict`; it must pass.
