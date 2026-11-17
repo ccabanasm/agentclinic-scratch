@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-17 · fix-issue-79 · plan review fold · round 1
+
+- f_01M7NQ95PFR8YN075QF290M24R_0 Medium · finding · `tasks.md`, group 1, task 1.3; `design.md`, Decisions: mutation (ii) now expects the failure at the first assertion, `empty.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING` (the heading precedes "No bookings yet."), and the design says the section-FOLLOWING check stays to match the sibling test while the "No bookings yet." ordering is what catches a heading moved above the section.
+  Why: with the heading between the CSV link and `<section>` (`app/routes/dashboard.tsx:46-47`), it precedes the `<p>No bookings yet.</p>` inside the section (`:50`), so the first assertion throws and the section-FOLLOWING assertion never runs; in the empty case it is also implied by that ordering and `not.toContainElement`.
+  Alternative not taken: dropping the section-FOLLOWING assertion, which is harmless and matches the sibling test at lines 58-60.
+
 ## 2026-11-16 · fix-issue-50
 
 - The staff dashboard's booking list now sits under its own level-2 "Bookings" heading, after the "Clinic at a glance" section, so the page's outline names both parts; the `dashboard-summary` spec states it, and three tests in `app/test/dashboard-summary.test.tsx` pin it.
