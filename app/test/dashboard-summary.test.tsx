@@ -62,14 +62,17 @@ test("dashboard Bookings heading is a level-2 heading between the summary sectio
 });
 
 test("dashboard keeps the Bookings heading when there are no bookings", () => {
-  renderWith(
+  const { container } = renderWith(
     { total: 0, byStatus: { pending: 0, confirmed: 0, complete: 0 }, topTherapy: null, nextAppointment: null },
     [],
   );
   const heading = screen.getByRole("heading", { level: 2, name: "Bookings" });
   const empty = screen.getByText("No bookings yet.");
+  const section = container.querySelector("section") as HTMLElement;
   const list = screen.getByText("0 bookings listed");
   expect(empty.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(section.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(section).not.toContainElement(heading);
   expect(heading.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 

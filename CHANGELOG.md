@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-17 · fix-issue-79
+
+- The empty-clinic test of the dashboard's level-2 "Bookings" heading in `app/test/dashboard-summary.test.tsx` now asserts the heading is after the "Clinic at a glance" section, not inside it, and before the booking list; the route is unchanged.
+
 ## 2026-11-17 · fix-issue-79 · plan review fold · round 1
 
 - f_01M7NQ95PFR8YN075QF290M24R_0 Medium · finding · `tasks.md`, group 1, task 1.3; `design.md`, Decisions: mutation (ii) now expects the failure at the first assertion, `empty.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING` (the heading precedes "No bookings yet."), and the design says the section-FOLLOWING check stays to match the sibling test while the "No bookings yet." ordering is what catches a heading moved above the section.
