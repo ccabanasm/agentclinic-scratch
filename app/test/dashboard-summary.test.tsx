@@ -59,6 +59,7 @@ test("dashboard Bookings heading is a level-2 heading between the summary sectio
   expect(section.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(section).not.toContainElement(heading);
   expect(heading.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(heading.nextElementSibling).toBe(list);
 });
 
 test("dashboard keeps the Bookings heading when there are no bookings", () => {
@@ -74,6 +75,7 @@ test("dashboard keeps the Bookings heading when there are no bookings", () => {
   expect(section.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(section).not.toContainElement(heading);
   expect(heading.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(heading.nextElementSibling).toBe(list);
 });
 
 test("dashboard has exactly one heading named Bookings and it is level 2", () => {
