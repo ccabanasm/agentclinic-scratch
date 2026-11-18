@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-18 · fix-issue-80
+
+- Two tests in the new `app/test/dashboard-headings.test.tsx` render the dashboard with the real booking list, empty and not, and fail on a second heading named "Bookings" from the route or the list; the route and the list are unchanged.
+
 ## 2026-11-18 · fix-issue-80 · plan review fold · round 1
 
 - f_01M7QPA7WJ07BK8JDM5K56BJPK_0 High · finding · `tasks.md`, group 1, task 1.5; `design.md`, Risks: the final diff checks now compare against `origin/main` instead of the local `main`, and the design names the same ref.
