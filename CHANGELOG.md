@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-18 · fix-issue-78 · plan review fold · round 1 · question answered by recommendation
+
+- f_01M7R8PMP6MEZGMNDP21EYN259_0 Medium · finding · `proposal.md`, Modified Capabilities; `design.md`, Decisions; `tasks.md`, tasks 1.2 and 1.3: the change now carries a MODIFIED `dashboard-summary` delta, `specs/dashboard-summary/spec.md`, whose two scenarios say the booking list is the next element after the "Bookings" heading, with no element between them; `skip_specs` is removed from `.openspec.yaml`, and the tasks name the scenario each test backs.
+  Why: `openspec/specs/dashboard-summary/spec.md:112` and `:116` say only "before the booking list", the document order the old assertions already check, so the new `nextElementSibling` assertion backed no scenario; with the list wrapped in `<div>` both tests fail (`expected <div><p></p></div> to be <p></p>`, `app/test/dashboard-summary.test.tsx:62` and `:78`), a rule only design.md stated.
+  Alternative not taken: keeping `skip_specs: true` and leaving the scenarios at "before".
+- q_01M7R8PMP6MEZGMNDP21EYN259_0 Medium · question · `design.md`, Decisions: "No spec delta" is replaced by "Spec delta", written as the reviewer's recommendation answered, with the wrapper counted as a violation.
+  Why: the lesson `docs/lessons/openspec-every-planned-behaviour-has-a-spec-scenario.md` asks an edge-case rule stated in design.md to be a scenario with WHEN/THEN lines.
+  Alternative not taken: keep `skip_specs: true` and say in design.md that the requirement's "directly above" is the rule, a wrapper counts as a violation, and the scenarios stay at "before".
+
 ## 2026-11-18 · fix-issue-80
 
 - Two tests in the new `app/test/dashboard-headings.test.tsx` render the dashboard with the real booking list, empty and not, and fail on a second heading named "Bookings" from the route or the list; the route and the list are unchanged.
