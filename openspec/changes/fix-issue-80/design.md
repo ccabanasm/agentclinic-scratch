@@ -34,5 +34,5 @@ Run in a throwaway copy of the repository before planning, the route-duplicate m
 
 - [A future `<caption>` or heading in the list would fail the new tests only if it is named "Bookings"] → Intended; any other heading does not affect the count, so the tests do not pin the list's whole outline.
 - [A non-zero exit on a mutation could come from a misnamed test or a syntax error in the edit] → Each mutation is preceded by a run of the same command on the unmutated tree that exits 0, `git diff -U0` shows the edit, and the vitest output must show the `toHaveLength(1)` assertion failure.
-- [A leftover mutation would ship] → The last task checks `git status --short` and `git diff --stat main`, and requires the route and the component absent.
+- [A leftover mutation would ship] → The last task checks `git status --short` and `git diff --stat origin/main` (the local `main` ref can be stale), and requires the route and the component absent.
 - [The `useNavigation` mock goes out of step with the component] → The component reads only `navigation.state`; a change that reads more fails the new tests loudly, not silently.

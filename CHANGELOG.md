@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-18 · fix-issue-80 · plan review fold · round 1
+
+- f_01M7QPA7WJ07BK8JDM5K56BJPK_0 High · finding · `tasks.md`, group 1, task 1.5; `design.md`, Risks: the final diff checks now compare against `origin/main` instead of the local `main`, and the design names the same ref.
+  Why: the local `main` is stale (65e98a8, not origin/main's b710ad2), so `git diff --stat main -- app/routes/dashboard.tsx app/components/StaffBookingList.tsx app/test/dashboard-summary.test.tsx` already printed two files from the merged fix-issue-50 and fix-issue-79, and `git diff --stat main` listed 51 files; `git diff --stat origin/main` lists only the four fix-issue-80 artifacts.
+  Alternative not taken: comparing against the plan commit `b464461`, which is equivalent for the code paths but is a hash the implementer must know.
+
 ## 2026-11-17 · fix-issue-79
 
 - The empty-clinic test of the dashboard's level-2 "Bookings" heading in `app/test/dashboard-summary.test.tsx` now asserts the heading is after the "Clinic at a glance" section, not inside it, and before the booking list; the route is unchanged.
