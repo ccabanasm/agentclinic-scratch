@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-18 · fix-issue-78
+
+- The two tests in `app/test/dashboard-summary.test.tsx` that cover the level-2 "Bookings" heading and the booking list, with bookings and for an empty clinic, now assert the list is the heading's next element sibling, so an element between them fails; the route is unchanged.
+
 ## 2026-11-18 · fix-issue-78 · plan review fold · round 1 · question answered by recommendation
 
 - f_01M7R8PMP6MEZGMNDP21EYN259_0 Medium · finding · `proposal.md`, Modified Capabilities; `design.md`, Decisions; `tasks.md`, tasks 1.2 and 1.3: the change now carries a MODIFIED `dashboard-summary` delta, `specs/dashboard-summary/spec.md`, whose two scenarios say the booking list is the next element after the "Bookings" heading, with no element between them; `skip_specs` is removed from `.openspec.yaml`, and the tasks name the scenario each test backs.
