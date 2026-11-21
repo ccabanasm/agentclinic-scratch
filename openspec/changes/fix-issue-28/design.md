@@ -15,7 +15,7 @@ Run in a throwaway copy of the repository before planning, with the test file be
 - Evidence of each failure from mutations that are never committed.
 
 **Non-Goals:**
-- Any change to `.env.example`, `.gitignore` or any source file, or to a spec.
+- Any change to `.env.example`, `.gitignore` or any source file, or to a main spec.
 - Making the `.env` check immune to a developer's global ignore file: the textual `.gitignore` test is what pins the rule, and the `git check-ignore` test stays as the cross-check a human asked for.
 - Parsing inline comments (`NAME= # note`): such a line reads as non-empty and fails, which is the safe direction.
 
@@ -29,7 +29,7 @@ Run in a throwaway copy of the repository before planning, with the test file be
 - **New test names** (full vitest names, none a prefix of another): `env example gitignore has a rule for the real env file`, `env example example env file is not ignored by any gitignore rule`, `env example example env file is tracked by git`.
 - **Mutations are demonstrated in the task's verification**, by editing the working tree, running the test to see it fail and restoring the files with `git checkout`; the `git rm --cached` case is restored with `git reset -q HEAD -- .env.example`. A global-ignore case needs no file edit: `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.excludesFile GIT_CONFIG_VALUE_0=<file holding .env>` reaches git through `execFileSync`'s inherited environment. Nothing is committed.
 - **What is new is stated honestly.** The emptiness checks for `EXPORT_TOKEN` and `SESSION_SECRET` and the `.env` ignore were already pinned by PR #30, and the mutations `EXPORT_TOKEN=change-me`, `SESSION_SECRET=any-long-random-string` and deleting the `.env` line already fail those tests. Only the `.gitignore` read, the not-ignored and tracked checks, and the parser are new coverage; the task text and the changelog say so.
-- **No spec delta.** `.openspec.yaml` sets `skip_specs: true`. **Changelog entry**, one bullet, in the form of the entry headed `## 2026-11-21 · fix-issue-23`.
+- **Spec delta.** A new capability `repository-secrets`, `specs/repository-secrets/spec.md`, ADDS the requirements "The example env file lists every secret empty" (scenarios: secrets listed empty, a set value, a quoted empty value, a second assignment, an indented `export` line) and "The real env file is ignored and the example file is tracked" (scenarios: rules in place, a missing `.env` rule, a commented `# .env`, a `.env` rule supplied only by a global ignore file, a rule that ignores `.env.example`, `.env.example` untracked). Alternatives: add them to `staff-session`, which owns `STAFF_PASSWORD` and `SESSION_SECRET` but not the ignore rules or `EXPORT_TOKEN`; or keep `skip_specs: true`, which leaves each rule above to design.md alone. `skip_specs` is removed from `.openspec.yaml`, and task 1.1 names the scenario each test backs. **Changelog entry**, one bullet, in the form of the entry headed `## 2026-11-21 · fix-issue-23`.
 
 ## Risks / Trade-offs
 
