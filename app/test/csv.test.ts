@@ -108,11 +108,13 @@ test("csv export prefixes a stored date that is not a plain date and time with a
     booking({ id: 2, appointment_at: "@SUM(1+1)" }),
     booking({ id: 3, appointment_at: "=2026-05-01T14:00" }),
     booking({ id: 4, appointment_at: "2026-05-01T14:00" }),
+    booking({ id: 5, appointment_at: "2026-05-01T14:00=1" }),
   ]);
   expect(dataLines(csv)).toEqual([
     "2,Claude-9000,Token Anxiety,Context Window Expansion,'@SUM(1+1),pending",
     '1,Claude-9000,Token Anxiety,Context Window Expansion,"\'=HYPERLINK(""http://evil.example/"",""click"")",pending',
     "3,Claude-9000,Token Anxiety,Context Window Expansion,'=2026-05-01T14:00,pending",
+    "5,Claude-9000,Token Anxiety,Context Window Expansion,'2026-05-01T14:00=1,pending",
     "4,Claude-9000,Token Anxiety,Context Window Expansion,2026-05-01T14:00,pending",
   ]);
 });

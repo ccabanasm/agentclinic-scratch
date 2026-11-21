@@ -44,6 +44,16 @@ describe("book action", () => {
     expect(createBooking).not.toHaveBeenCalled();
   });
 
+  it("rejects an appointment time with text after the date and time", async () => {
+    const trailing = "2026-05-01T14:00,=cmd()";
+    const result = await callAction(trailing);
+    expect(result).toEqual({
+      errors: { appointmentAt: DATE_ERROR },
+      values: { agentId: "1", ailmentId: "2", therapyId: "3", appointmentAt: trailing },
+    });
+    expect(createBooking).not.toHaveBeenCalled();
+  });
+
   it("rejects an appointment time without the time part", async () => {
     const result = await callAction("2026-05-01");
     expect(result).toMatchObject({ errors: { appointmentAt: DATE_ERROR } });
