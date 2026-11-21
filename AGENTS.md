@@ -110,3 +110,5 @@ here on. `bookings-csv-export` is archived in `openspec/changes/archive/2026-11-
 `fix-issue-37` is archived in `openspec/changes/archive/2026-11-21-fix-issue-37`.
 
 `fix-issue-28` is archived in `openspec/changes/archive/2026-11-21-fix-issue-28`.
+
+`pin-appointment-end-anchor` is archived in `openspec/changes/archive/2026-11-21-pin-appointment-end-anchor`.

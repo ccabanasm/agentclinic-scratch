@@ -76,6 +76,11 @@ The export SHALL contain exactly one row for each booking, ordered by appointmen
 - **THEN** its `date` field is written with a leading `'`, so the field is `"'=HYPERLINK(""http://evil.example/"",""click"")"`
 - **AND** a booking with the appointment time `2026-05-01T14:00` still has the `date` field `2026-05-01T14:00`
 
+#### Scenario: Stored time with text after a valid date and time
+- **WHEN** a booking stored before the booking action checked the shape has the appointment time `2026-05-01T14:00=1`, a valid date and time followed by more text
+- **THEN** its `date` field is written with a leading `'`, so the field is `'2026-05-01T14:00=1`
+- **AND** a booking with the appointment time `2026-05-01T14:00` still has the `date` field `2026-05-01T14:00`
+
 #### Scenario: Every booking appears once
 - **WHEN** the system holds bookings in each of the statuses `pending`, `confirmed` and `complete`
 - **THEN** the export has one data row per booking and none is omitted or repeated
@@ -123,6 +128,11 @@ The booking action SHALL reject an `appointmentAt` that does not match `YYYY-MM-
 
 #### Scenario: Formula-shaped appointment time
 - **WHEN** an anonymous visitor submits the booking form with valid ids and `appointmentAt` set to `=HYPERLINK("http://evil.example/","click")`
+- **THEN** the response carries the `appointmentAt` field error "Please choose a date and time."
+- **AND** no booking is created
+
+#### Scenario: Appointment time with text after a valid date and time
+- **WHEN** an anonymous visitor submits the booking form with valid ids and `appointmentAt` set to `2026-05-01T14:00,=cmd()`
 - **THEN** the response carries the `appointmentAt` field error "Please choose a date and time."
 - **AND** no booking is created
 
