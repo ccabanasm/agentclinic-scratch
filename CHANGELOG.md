@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-21 · fix-issue-28 · plan review fold · round 2
+
+- f_01M7YDD311TGPM8ATQACK0JY6Y_0 Medium · finding · `specs/repository-secrets/spec.md`, top: a `## Purpose` paragraph is added above `## ADDED Requirements`, stating that the repository publishes no working credential: `.env.example` lists the three secrets empty, `.gitignore` has its own `.env` rule, and `.env.example` stays tracked and un-ignored.
+  Why: archiving writes the placeholder Purpose `TBD - created by archiving change fix-issue-28` into `openspec/specs/repository-secrets/spec.md`, and `openspec validate --all --strict` then fails with `Purpose section is still a placeholder` (`Totals: 3 passed, 1 failed`); `openspec/changes/archive/2026-11-08-booking-summary/specs/dashboard-summary/spec.md` carries its Purpose in the delta.
+  Alternative not taken: none; leaving the Purpose to be written after the archive would need an edit to a main spec, which the factory does not make.
+
 ## 2026-11-21 · fix-issue-28 · plan review fold · round 1 · question answered by recommendation
 
 - f_01M7YD5K1WJC9BDSAS9B423G2A_0 Medium · finding · `tasks.md`, task 1.2: three mutations are added, (h) a quoted empty `SESSION_SECRET=""` (passes, and fails with `expected [ '""' ] to deeply equal [ '' ]` once the `.replace` is removed), (i) a second `EXPORT_TOKEN=change-me` line (fails with `expected [ '', 'change-me' ] to deeply equal [ '' ]`) and (j) a commented `# .env` rule in `.gitignore`.

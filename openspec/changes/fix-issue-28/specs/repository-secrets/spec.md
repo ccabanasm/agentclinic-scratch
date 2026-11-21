@@ -1,3 +1,7 @@
+## Purpose
+
+Keeps the repository from publishing a working credential: `.env.example` lists every secret the app reads (`STAFF_PASSWORD`, `SESSION_SECRET`, `EXPORT_TOKEN`) with no value, `.gitignore` carries its own rule for the real `.env`, and `.env.example` stays tracked and un-ignored.
+
 ## ADDED Requirements
 
 ### Requirement: The example env file lists every secret empty
