@@ -104,3 +104,5 @@ here on. `bookings-csv-export` is archived in `openspec/changes/archive/2026-11-
 `fix-issue-80` is archived in `openspec/changes/archive/2026-11-18-fix-issue-80`.
 
 `fix-issue-78` is archived in `openspec/changes/archive/2026-11-18-fix-issue-78`.
+
+`fix-issue-23` is archived in `openspec/changes/archive/2026-11-21-fix-issue-23`.
