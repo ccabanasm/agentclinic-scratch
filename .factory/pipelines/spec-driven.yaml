@@ -1,6 +1,6 @@
 name: spec-driven
 unit: tasks-group
-human_approval: [merge]
+human_approval: []
 stages:
   explore:
     agent: planner-explore
