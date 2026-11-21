@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-21 · pin-appointment-end-anchor
+
+- `app/test/book-action.test.ts` now has a test that the booking action rejects `2026-05-01T14:00,=cmd()`, and `app/test/csv.test.ts` now expects the apostrophe prefix for the stored date `2026-05-01T14:00=1`; both fail when `$` is removed from `APPOINTMENT_AT_SHAPE` in `app/routes/book.tsx` or `app/utils/csv.ts`, so each end anchor is pinned on its own. Those two files and `bookings-export`'s requirements are unchanged in meaning (the spec gains a scenario for each).
+
 ## 2026-11-21 · fix-issue-28
 
 - `specs/repository-secrets/spec.md` now states the rules for the example env file and the gitignore, and `app/test/env-example.test.ts` now also reads `.gitignore` for the `.env` rule, checks that `.env.example` is neither ignored nor untracked, and parses the secret lines more strictly (indented and `export` lines, quoted empty values, every assignment of a name); the emptiness and `.env` ignore checks were already there from PR #30, and `.env.example` and `.gitignore` are unchanged.
