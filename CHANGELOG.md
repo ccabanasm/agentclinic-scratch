@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-21 · fix-issue-23
+
+- The test `refuses a request with no credential` in `app/test/dashboard-export.test.ts` now asserts the `WWW-Authenticate: Bearer` header on the 401; the route is unchanged.
+
 ## 2026-11-18 · fix-issue-78
 
 - The two tests in `app/test/dashboard-summary.test.tsx` that cover the level-2 "Bookings" heading and the booking list, with bookings and for an empty clinic, now assert the list is the heading's next element sibling, so an element between them fails; the route is unchanged.
