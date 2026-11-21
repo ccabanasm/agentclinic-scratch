@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-21 · fix-issue-37
+
+- The two tests in `app/test/dashboard-login-route.test.ts` under `staff login loader` now call the loader of the staff login route, one for no cookie returning `null` and one for a `createStaffSession` cookie redirecting to `/dashboard`; the route is unchanged.
+
 ## 2026-11-21 · fix-issue-37 · plan review fold · round 1 · question answered by recommendation
 
 - f_01M7YC2RD8E3J962HHSZ6MS5KQ_0 Medium · finding · `design.md`, Decisions; `proposal.md`, Modified Capabilities; `tasks.md`, task 1.1; `specs/bookings-export/spec.md`: the change now carries an ADDED `bookings-export` requirement, "Signed-in staff skip the login page", with the scenario "Signed-in staff member requests the login page" (a 302 redirect to `/dashboard`); `skip_specs` is removed from `.openspec.yaml`, and task 1.1 names the scenario each test backs.
