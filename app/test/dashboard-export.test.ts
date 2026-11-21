@@ -69,6 +69,7 @@ describe("export route", () => {
   it("refuses a request with no credential", async () => {
     const response = await callLoader({});
     expect(response.status).toBe(401);
+    expect(response.headers.get("WWW-Authenticate")).toBe("Bearer");
     expect(response.headers.get("Content-Type")).not.toContain("text/csv");
     expect(await response.text()).not.toContain("Claude-9000");
   });
