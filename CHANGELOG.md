@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-21 · fix-issue-28
+
+- `specs/repository-secrets/spec.md` now states the rules for the example env file and the gitignore, and `app/test/env-example.test.ts` now also reads `.gitignore` for the `.env` rule, checks that `.env.example` is neither ignored nor untracked, and parses the secret lines more strictly (indented and `export` lines, quoted empty values, every assignment of a name); the emptiness and `.env` ignore checks were already there from PR #30, and `.env.example` and `.gitignore` are unchanged.
+
 ## 2026-11-21 · fix-issue-28 · plan review fold · round 2
 
 - f_01M7YDD311TGPM8ATQACK0JY6Y_0 Medium · finding · `specs/repository-secrets/spec.md`, top: a `## Purpose` paragraph is added above `## ADDED Requirements`, stating that the repository publishes no working credential: `.env.example` lists the three secrets empty, `.gitignore` has its own `.env` rule, and `.env.example` stays tracked and un-ignored.
