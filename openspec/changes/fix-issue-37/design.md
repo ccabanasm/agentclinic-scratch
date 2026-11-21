@@ -18,7 +18,7 @@ Run in a throwaway copy of the repository before planning, with the two tests be
 - Evidence of both failures from mutations that are never committed.
 
 **Non-Goals:**
-- Any change to the route, or a spec delta: the signed-in redirect is not in any spec and stays out of this change.
+- Any change to the route.
 - Pinning the cookie edge cases (a tampered or expired cookie). The loader only asks `isStaffAuthenticated`, which `auth` tests own.
 
 ## Decisions
@@ -28,7 +28,7 @@ Run in a throwaway copy of the repository before planning, with the two tests be
 - **The cookie comes from the real `createStaffSession("/dashboard")`**, `Set-Cookie` cut at the first `;`, the two lines `dashboard-export.test.ts` uses. A hand-built string would not carry a valid signature. Alternative: a shared helper module, which touches other tests.
 - **Assert the redirect as `toBeInstanceOf(Response)`, status `302` and `Location` `/dashboard`**, the shape `dashboard-login-action.test.ts` uses. The `instanceof` check comes first so a `null` result fails there, not on a property read of `null`.
 - **Assert the anonymous case with `toBeNull()`**, because `null` is what makes the route render the 200 page.
-- **No spec delta.** `.openspec.yaml` sets `skip_specs: true`.
+- **Spec delta.** `specs/bookings-export/spec.md` ADDS the requirement "Signed-in staff skip the login page": the staff login page SHALL redirect a request carrying a valid staff session to `/dashboard` with status 302. Scenario: WHEN a client with a staff session requests `/dashboard/login`, THEN the response is a 302 redirect whose `Location` is `/dashboard`. `skip_specs` is not set in `.openspec.yaml`, and task 1.1 names the scenario each test backs: the no-cookie test backs "Anonymous GET of the login page", and the cookie test backs the new scenario.
 - **Changelog entry**, one bullet, in the form of the entry headed `## 2026-11-21 · fix-issue-23`.
 
 ## Risks / Trade-offs

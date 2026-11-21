@@ -8,7 +8,8 @@ Issue #37 is a test-coverage gap. The loader of the staff login route, `app/rout
 
 - In `app/test/dashboard-login-route.test.ts`, import `loader` from `~/routes/dashboard_.login` and add two tests: the loader returns `null` for a request with no cookie, and it returns a 302 redirect to `/dashboard` for a request carrying a cookie from `createStaffSession`.
 - Show the no-cookie test fails when `await requireStaffAuth(request);` is added to the loader, and the cookie test fails when the loader always returns `null`, with throwaway edits to `app/routes/dashboard_.login.tsx` that are reverted and never committed.
-- The route, the specs, `AGENTS.md` and `openspec/config.yaml` do not change. `CHANGELOG.md` gets one entry, `## <date> · fix-issue-37`, because AGENTS.md records each merged change.
+- `specs/bookings-export/spec.md` ADDS the requirement "Signed-in staff skip the login page", with one scenario, so the cookie test backs a stated behaviour.
+- The route, the main specs, `AGENTS.md` and `openspec/config.yaml` do not change. `CHANGELOG.md` gets one entry, `## <date> · fix-issue-37`, because AGENTS.md records each merged change.
 - The pull request closes #37.
 
 ## Capabilities
@@ -19,7 +20,7 @@ None.
 
 ### Modified Capabilities
 
-None. The `bookings-export` scenario "Staff login page is reachable without a session" already states that an anonymous GET of `/dashboard/login` responds 200; the `null` loader is what lets it render, and the new test pins that at the loader. No spec states the signed-in redirect, and this change adds no requirement. The change sets `skip_specs: true` in `.openspec.yaml`, as `fix-issue-23` and `fix-issue-80` did.
+- `bookings-export`: ADDS the requirement "Signed-in staff skip the login page": a request to `/dashboard/login` that carries a valid staff session gets a 302 redirect to `/dashboard`. The existing scenario "Anonymous GET of the login page" already states that an anonymous GET responds 200; the `null` loader is what lets it render, and the no-cookie test pins that at the loader. The new scenario states the signed-in redirect, which the cookie test pins.
 
 ## Impact
 

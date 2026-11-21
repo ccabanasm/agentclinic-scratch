@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-21 · fix-issue-37 · plan review fold · round 1 · question answered by recommendation
+
+- f_01M7YC2RD8E3J962HHSZ6MS5KQ_0 Medium · finding · `design.md`, Decisions; `proposal.md`, Modified Capabilities; `tasks.md`, task 1.1; `specs/bookings-export/spec.md`: the change now carries an ADDED `bookings-export` requirement, "Signed-in staff skip the login page", with the scenario "Signed-in staff member requests the login page" (a 302 redirect to `/dashboard`); `skip_specs` is removed from `.openspec.yaml`, and task 1.1 names the scenario each test backs.
+  Why: `openspec/specs/bookings-export/spec.md:147-153` states only the anonymous 200 and the route file name, so the cookie test pinned a redirect no spec required (the test fails with `expected null to be an instance of Response` without the redirect line and with `expected 303 to be 302` for a 303); the lesson `openspec-every-planned-behaviour-has-a-spec-scenario` asks for a scenario for each named test.
+  Alternative not taken: keeping `skip_specs: true` with no delta.
+- q_01M7YC2RD8E3J962HHSZ6MS5KQ_0 Medium · question · `design.md`, Decisions: "No spec delta" is replaced by "Spec delta", written as the reviewer's recommendation answered.
+  Why: the signed-in redirect is a behaviour a test pins, so it is a requirement with a WHEN/THEN scenario.
+  Alternative not taken: keep `skip_specs: true` and say in design.md that the redirect is a convenience the test pins but no spec requires.
+
 ## 2026-11-21 · fix-issue-23
 
 - The test `refuses a request with no credential` in `app/test/dashboard-export.test.ts` now asserts the `WWW-Authenticate: Bearer` header on the 401; the route is unchanged.
