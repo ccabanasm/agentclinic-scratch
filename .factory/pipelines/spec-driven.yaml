@@ -23,7 +23,7 @@ stages:
   implement:
     agent: implementer
     alternatives: []
-    branch_pattern: impl/{n}-{title_kebab}
+    branch_pattern: impl/{change}/{n}-{title_kebab}
     question_routing:
       spec_answerable: orchestrator
       affects_meaning: human
